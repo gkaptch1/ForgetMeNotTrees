@@ -1,0 +1,118 @@
+{
+  "csv": "figure2.csv",
+  "suites": [
+    {
+      "name": "membership-small",
+      "sizes": ["2^26","2^27","2^28","2^29","2^30"],
+      "m": [23,24,25,26,27,28,29],
+      "k": [2],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["membership"],
+      "seed": 1
+    },
+    {
+      "name": "membership-big",
+      "sizes": ["2^31","2^32","2^33"],
+      "m": [23,24,25,26,27,28,29],
+      "k": [2],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    },
+        {
+      "name": "nonmembership-small",
+      "sizes": ["2^26","2^27","2^28","2^29","2^30"],
+      "m": [23,24,25,26,27,28,29],
+      "k": [2],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    },
+    {
+      "name": "nonmembership-big",
+      "sizes": ["2^31","2^32","2^33"],
+      "m": [23,24,25,26,27,28,29],
+      "k": [2],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    },
+    {
+      "name": "membership-k-small",
+      "sizes": ["2^26","2^27","2^28","2^29","2^30"],
+      "m": [27],
+      "k": [3,4],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["membership"],
+      "seed": 1
+    },
+    {
+      "name": "membership-k-big",
+      "sizes": ["2^31","2^32","2^33"],
+      "m": [27],
+      "k": [3,4],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["membership"],
+      "seed": 1
+    },
+    {
+      "name": "nonmembership-k-small",
+      "sizes": ["2^26","2^27","2^28","2^29","2^30"],
+      "m": [27],
+      "k": [3,4],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    },
+    {
+      "name": "nonmembership-k-big",
+      "sizes": ["2^31","2^32","2^33"],
+      "m": [27],
+      "k": [3,4],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    }
+
+  ]
+}

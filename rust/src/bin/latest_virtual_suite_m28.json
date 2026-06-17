@@ -1,0 +1,16 @@
+{
+  "csv": "results/latest_virtual_m28.csv",
+  "suites": [
+    {
+      "name": "latest-virtual-m28",
+      "n": "2^34-1",
+      "m": 28,
+      "k": 2,
+      "lam": 256,
+      "leaves_per_epoch": 10053,
+      "sweep_epochs": 1000,
+      "probes": 20,
+      "seed": 1
+    }
+  ]
+}

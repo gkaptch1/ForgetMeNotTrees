@@ -1,0 +1,19 @@
+{
+  "csv": "monitoring-worstcase.csv",
+  "suites": [
+    {
+      "name": "nonmembership-worst-case",
+      "sizes": [16383, 32767, 65535, 131071, 262143, 524287, 1048575, 2097151, 4194303, 8388607, 16777215, 33554431, 67108863, 134217727, 268435455, 536870911, 1073741823],
+      "m": [27],
+      "k": [2],
+      "lam": 256,
+      "probes": 100,
+      "update_rate": 0.0,
+      "leaves_per_epoch": 0,
+      "parallel": true,
+      "save_memory" : true,
+      "proof_types": ["nonmembership"],
+      "seed": 1
+    }
+  ]
+}

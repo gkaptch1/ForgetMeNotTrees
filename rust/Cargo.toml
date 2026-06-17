@@ -1,0 +1,47 @@
+[package]
+name = "merkle-bloom"
+version = "0.1.0"
+edition = "2021"
+description = "Forget-me-not Trees with sparse Bloom-Merkle filters and key transparency"
+
+[lib]
+name = "merkle_bloom"
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = "1"
+thiserror = "1"
+
+# Compression (matching Python: bz2, zlib, lzma; optional: zstd, snappy)
+bzip2 = "0.4"
+flate2 = "1"
+xz2 = "0.1"
+zstd = { version = "0.13", optional = true }
+snap = { version = "1", optional = true }
+rayon = "1"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dashmap = "6"
+tikv-jemallocator = "0.6"
+
+[features]
+default = []
+zstd-compression = ["dep:zstd"]
+snappy-compression = ["dep:snap"]
+trace-prove = []
+verify-timing = []
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bin]]
+name = "ef_size_sweep"
+
+[[bin]]
+name = "latest_virtual_bench"
+path = "src/bin/latest_virtual_bench.rs"
+
+[[bench]]
+name = "bench"
+harness = false

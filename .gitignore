@@ -1,0 +1,26 @@
+# Python virtualenv (installed directly at repo root)
+/bin/
+/include/
+/lib/
+/share/
+/pyvenv.cfg
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Rust build output
+rust/target/
+
+# Pre-generated test/bench fixtures (regenerate with `cargo run --bin gen_fixtures --release`)
+rust/fixtures/
+
+# Misc
+.DS_Store
+*.pdf

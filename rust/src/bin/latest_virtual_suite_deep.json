@@ -1,0 +1,17 @@
+{
+  "csv": "results/latest_virtual_m27.csv",
+  "suites": [
+    {
+      "name": "latest-virtual-m27-deep",
+      "n": "2^34-1",
+      "m": 27,
+      "k": 2,
+      "lam": 256,
+      "leaves_per_epoch": 10053,
+      "sweep_epochs": 1000,
+      "probes": 20,
+      "seed": 1,
+      "deep_cache_leaf_log2": [14]
+    }
+  ]
+}
