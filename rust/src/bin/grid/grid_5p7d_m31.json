@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 5.7-day window (bucket_leaves 16384), m = 31 — 14.8% of bits set at close, 2.2% FP, and the deployable ceiling. A bucket holds 172.0M entries; 13 buckets at 2^31 entries, 100 at 2^34. head % 16384 = 7915 / 14163. MEMORY: bucket roots only, 100 x (268 MB + 17 MB deep cache) ~29 GB at 2^34. See grid/README.md.",
+  "csv": "results/grid_bucketed/grid_5p7d_m31.csv",
+  "suites": [
+    {
+      "name": "grid-5p7d-m31",
+      "sizes": ["2^31", "2^34"],
+      "m": [31],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 16384,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 16384, 20160, 32768, 65536, 86400, 131072, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

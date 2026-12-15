@@ -1,0 +1,27 @@
+{
+  "_comment": "The one-entry-per-leaf curve of the same thing: 2^31 entries at max_entries_per_leaf 1, so a leaf IS an entry and a bucket of 2^27 entries is 134,217,728 leaves — the same 2^27 entries per bucket as latest_bucketed_suite.json, over a forest 65,536x deeper. The monitor ladder is in leaves, so it is scaled by the same factor.",
+  "csv": "results/latest_bucketed_m30_cap1.csv",
+  "suites": [
+    {
+      "name": "bucketed-m30-cap1",
+      "sizes": ["2^31"],
+      "m": [30],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 1,
+      "max_entries_per_leaf": 1,
+      "sweep_epochs": 64,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "bucket_leaves": 134217728,
+      "since_leaves": [
+        65536, 524288, 4194304, 33554432, 134217728, 268435456, 536870912,
+        1073741824, 2147483648
+      ],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

@@ -13,10 +13,12 @@
 //! full fixture set is ready before any bench timing begins.
 //!
 //! Fixture naming convention:
-//!   - `forest_<N>_<tag>.fmnf` — base forests (keys 0..N)
-//!   - `epoch_<N>_evicted.fmnf` — epoch forests (keys 200000..200000+N)
+//!   - `forest_<N>_<tag>_m<M>k<K>lam<LAM>c<CAP>.fmnf` — base forests (keys 0..)
+//!   - `epoch_<N>_evicted_m<M>k<K>lam<LAM>c<CAP>.fmnf` — epoch forests
 //!
-//! N is the leaf count (non-power-of-2 to exercise multi-tree MMR forests).
+//! N is the LEAF count (non-power-of-2 to exercise multi-tree MMR forests);
+//! a leaf holds CAP entries, so the forest holds N*CAP of them. Every
+//! parameter that changes the committed bytes is in the name.
 //! Tag is "evicted" or "full".
 //!
 //! Rule: full (non-evicted) variants are only generated for N ≤ 8000.
@@ -51,6 +53,13 @@ struct Params {
     m: u32,
     k: u32,
     lam: u32,
+    /// Entries per leaf. 0 would make one leaf of the whole batch, so
+    /// fixtures always name a real cap.
+    cap: u32,
+    /// Leaves per bucket — part of what a fixture forest commits,
+    /// so it is recorded in the serialized header and a fixture built
+    /// under one value is not a forest under another.
+    bucket_leaves: u64,
 }
 
 fn gen(p: Params, n: usize, evicted: bool) {
@@ -63,21 +72,24 @@ fn gen_epoch(p: Params, n: usize) {
 
 fn gen_with_offset(p: Params, n: usize, key_offset: usize, evicted: bool, prefix: &str) {
     let tag = if evicted { "evicted" } else { "full" };
-    let path = Path::new(FIXTURE_DIR).join(format!("{prefix}_{n}_{tag}.fmnf"));
+    let (m, k, lam, cap) = (p.m, p.k, p.lam, p.cap);
+    let name = format!("{prefix}_{n}_{tag}_m{m}k{k}lam{lam}c{cap}");
+    let path = Path::new(FIXTURE_DIR).join(format!("{name}.fmnf"));
 
-    print!("  {prefix}_{n}_{tag} ({n} leaves, key_offset={key_offset}) … ");
+    let n_entries = n * cap as usize;
+    print!("  {name} ({n} leaves × {cap} entries, key_offset={key_offset}) … ");
     std::io::stdout().flush().ok();
 
     let t = Instant::now();
 
-    let items: Vec<(Vec<u8>, Vec<u8>)> = (0..n)
+    let items: Vec<(Vec<u8>, Vec<u8>)> = (0..n_entries)
         .map(|i| (fixture_key(key_offset + i), fixture_val(key_offset + i)))
         .collect();
 
     let mut forest = if evicted {
-        FMNForest::with_evict(p.m, p.k, p.lam)
+        FMNForest::with_evict(p.m, p.k, p.lam, p.cap, p.bucket_leaves)
     } else {
-        FMNForest::new(p.m, p.k, p.lam)
+        FMNForest::new(p.m, p.k, p.lam, p.cap, p.bucket_leaves)
     };
     forest.bulk_add(items);
     if evicted {
@@ -95,7 +107,13 @@ fn gen_with_offset(p: Params, n: usize, key_offset: usize, evicted: bool, prefix
 /// Parse `--m N`, `--k N`, `--lam N` overrides; `--help` prints usage and exits.
 /// Unknown flags abort.
 fn parse_args() -> Params {
-    let mut p = Params { m: DEFAULT_M, k: DEFAULT_K, lam: DEFAULT_LAM };
+    let mut p = Params {
+        m: DEFAULT_M,
+        k: DEFAULT_K,
+        lam: DEFAULT_LAM,
+        cap: 1,
+        bucket_leaves: merkle_bloom::store::DEFAULT_BUCKET_LEAVES,
+    };
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -105,9 +123,12 @@ fn parse_args() -> Params {
                 .unwrap_or_else(|| { eprintln!("--k requires u32 argument"); std::process::exit(2) }),
             "--lam" => p.lam = args.next().and_then(|v| v.parse().ok())
                 .unwrap_or_else(|| { eprintln!("--lam requires u32 argument"); std::process::exit(2) }),
+            "--max-entries-per-leaf" => p.cap = args.next().and_then(|v| v.parse().ok())
+                .filter(|&c: &u32| c >= 1)
+                .unwrap_or_else(|| { eprintln!("--max-entries-per-leaf requires an integer >= 1"); std::process::exit(2) }),
             "--help" | "-h" => {
-                println!("Usage: gen_fixtures [--m N] [--k N] [--lam N]");
-                println!("Defaults: m={DEFAULT_M}, k={DEFAULT_K}, lam={DEFAULT_LAM}");
+                println!("Usage: gen_fixtures [--m N] [--k N] [--lam N] [--max-entries-per-leaf N]");
+                println!("Defaults: m={DEFAULT_M}, k={DEFAULT_K}, lam={DEFAULT_LAM}, cap=1");
                 std::process::exit(0);
             }
             other => {
@@ -121,7 +142,10 @@ fn parse_args() -> Params {
 
 fn main() {
     let p = parse_args();
-    println!("Generating fixtures  (M={}, K={}, LAM={})", p.m, p.k, p.lam);
+    println!(
+        "Generating fixtures  (M={}, K={}, LAM={}, entries/leaf={})",
+        p.m, p.k, p.lam, p.cap
+    );
     println!("Output dir: {FIXTURE_DIR}");
     println!();
 
@@ -163,7 +187,17 @@ fn main() {
     plan.m = p.m;
     plan.k = p.k;
     plan.lam = p.lam;
+    // The plan's cap stays 0 whatever --max-entries-per-leaf says: one
+    // commit is one leaf, so each evolution epoch is a single leaf.
     merkle_bloom::scenario::build_evolution(&plan, FIXTURE_DIR);
+
+    // -----------------------------------------------------------------
+    // A multi-entry forest, so the leaf trie is exercised at a real cap
+    // rather than only in the degenerate one-entry shape.
+    // -----------------------------------------------------------------
+    println!();
+    println!("Multi-entry fixture (8 entries per leaf):");
+    gen(Params { cap: 8, ..p }, 1000, true);
 
     println!();
     println!("Done.");

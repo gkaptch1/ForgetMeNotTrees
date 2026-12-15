@@ -1,0 +1,88 @@
+opened target/p7-5p7d-n31m30-vl in 2.1s — epoch 204523, 2147483648 entries in 204523 leaves
+sweep mon-load: saturating caches on absent at 16 workers
+  warm: 9 x 3s -> settled: 0 subtrees (0% of budget), 0.0 MiB subtrees (0%), 64565.4 MiB filters (79%); last slice +0.0%/+0.0%/+1.3%
+sweep mon-load-w1-absent: 300s, 1 workers, mix absent, universe 2147483648 labels
+== mon-load-w1-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3139
+cpu user 199.0s sys 13.8s   utilization/worker 0.71   minor faults 1564730   major faults 0   fs inputs 18033624   voluntary switches 680659
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     172036    573.4    573.4     1.683     2.531     3.755    15.751    87.039       7451        0
+filter cache hits 2866859   misses 45408   hit rate 98.4%   sweeps 0   replaced 0
+utilization/worker 0.71   fs inputs/request 104.8   voluntary switches/request 3.96
+
+sweep mon-load-w2-absent: 300s, 2 workers, mix absent, universe 2147483648 labels
+== mon-load-w2-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 2
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3113
+cpu user 479.0s sys 23.5s   utilization/worker 0.84   minor faults 4010838   major faults 0   fs inputs 18506616   voluntary switches 639438
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     410966   1369.8    684.9     1.412     2.267     3.355    10.583   109.887       7455        0
+filter cache hits 6923572   misses 15209   hit rate 99.8%   sweeps 0   replaced 0
+utilization/worker 0.84   fs inputs/request 45.0   voluntary switches/request 1.56
+
+sweep mon-load-w4-absent: 300s, 4 workers, mix absent, universe 2147483648 labels
+== mon-load-w4-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 4
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3076
+cpu user 1078.3s sys 43.9s   utilization/worker 0.94   minor faults 5647267   major faults 0   fs inputs 19173568   voluntary switches 512280
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     910214   3033.9    758.5     1.293     2.105     2.991     5.215   143.871       7458        0
+filter cache hits 15386860   misses 10269   hit rate 99.9%   sweeps 0   replaced 0
+utilization/worker 0.94   fs inputs/request 21.1   voluntary switches/request 0.56
+
+sweep mon-load-w8-absent: 300s, 8 workers, mix absent, universe 2147483648 labels
+== mon-load-w8-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 8
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3067
+cpu user 2170.9s sys 85.0s   utilization/worker 0.94   minor faults 12276452   major faults 0   fs inputs 28825112   voluntary switches 775918
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor    1824455   6081.2    760.1     1.292     2.103     3.115     6.875    78.719       7460        0
+filter cache hits 30879936   misses 8535   hit rate 100.0%   sweeps 0   replaced 0
+utilization/worker 0.94   fs inputs/request 15.8   voluntary switches/request 0.43
+
+sweep mon-load-w16-absent: 300s, 16 workers, mix absent, universe 2147483648 labels
+== mon-load-w16-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 16
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3014
+cpu user 4266.2s sys 161.9s   utilization/worker 0.92   minor faults 11235245   major faults 0   fs inputs 59974344   voluntary switches 1813128
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor    3529450  11764.2    735.3     1.321     2.151     3.177     7.511   115.775       7456        0
+filter cache hits 59663289   misses 8346   hit rate 100.0%   sweeps 0   replaced 0
+utilization/worker 0.92   fs inputs/request 17.0   voluntary switches/request 0.51
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (monitor ops)
+absent               1      573.4      573.4      1.683     3.755    1.00x   3139    1.00x
+absent               2     1369.8      684.9      1.412     3.355    1.19x   3113    1.20x
+absent               4     3033.9      758.5      1.293     2.991    1.32x   3076    1.35x
+absent               8     6081.2      760.1      1.292     3.115    1.33x   3067    1.36x
+absent              16    11764.2      735.3      1.321     3.177    1.28x   3014    1.34x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 81920 --workers 1,2,4,8,16 --query-seed 1003 --verify-fraction 0 --warm-secs 900 --mixes absent --lookup-share 0.0 --since-policy uniform --name mon-load --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 8437.07
+	System time (seconds): 434.74
+	Percent of CPU this job got: 568%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 26:01.56
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 76795200
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 65799233
+	Voluntary context switches: 5177159
+	Involuntary context switches: 56382
+	Swaps: 0
+	File system inputs: 223147880
+	File system outputs: 648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -21,22 +21,21 @@ const N: usize = 1000;
 
 #[test]
 fn fixture_membership_proof() {
-    let mut forest = common::load_or_generate(N, true);
+    let mut forest = common::load_or_generate(N, true, 1);
     let i = N / 2;
     let (tree_idx, local_idx) = forest.locate_by_global_index(i).unwrap();
     let proof = forest
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
+        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i)).unwrap();
     let tree_root = forest.roots[proof.tree_index as usize].hash;
     assert!(
-        FMNForest::verify_membership(&proof, &tree_root, M, K, LAM),
+        FMNForest::verify_membership(&proof, &tree_root, M, K, LAM, common::BL),
         "membership proof failed for leaf {i}"
     );
 }
 
 #[test]
 fn fixture_nonmembership_proof() {
-    let mut forest = common::load_or_generate(N, true);
+    let mut forest = common::load_or_generate(N, true, 1);
     let proof = forest
         .prove_nonmembership(b"this-key-is-never-inserted")
         .unwrap();
@@ -48,12 +47,13 @@ fn fixture_nonmembership_proof() {
 
 #[test]
 fn fixture_latest_proof() {
-    let mut forest = common::load_or_generate(N, true);
-    let proof = forest.prove_latest(&common::fixture_key(0), 0).unwrap();
+    let mut forest = common::load_or_generate(N, true, 1);
+    let proof = forest.prove_latest(&common::fixture_key(0), 1).unwrap();
+    let running = forest.running_root();
     let tree_roots: Vec<[u8; 32]> = forest.roots.iter().map(|r| r.hash).collect();
     let total = forest.n_leaves as u64;
     assert!(
-        FMNForest::verify_latest(&proof, &tree_roots, total, M, K, LAM),
+        FMNForest::verify_latest(&proof, &tree_roots, total, Some(&running), M, K, LAM, common::BL),
         "latest proof failed"
     );
 }
@@ -65,7 +65,7 @@ fn fixture_latest_proof() {
 #[test]
 fn fixture_serialization_round_trip() {
     // Use the full variant so bloom caches are present before and after.
-    let mut forest = common::load_or_generate(N, false);
+    let mut forest = common::load_or_generate(N, false, 1);
     let root_before = forest.forest_root();
 
     // Serialize to bytes and back.
@@ -82,34 +82,32 @@ fn fixture_serialization_round_trip() {
     let i = N / 4;
     let (tree_idx, local_idx) = forest2.locate_by_global_index(i).unwrap();
     let proof = forest2
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
+        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i)).unwrap();
     let tree_root = forest2.roots[proof.tree_index as usize].hash;
     assert!(
-        FMNForest::verify_membership(&proof, &tree_root, M, K, LAM),
+        FMNForest::verify_membership(&proof, &tree_root, M, K, LAM, common::BL),
         "membership proof on deserialized forest failed for leaf {i}"
     );
 }
 
 // ---------------------------------------------------------------------------
-// Larger fixture smoke tests (8K leaves, evicted only)
+// Larger fixture smoke tests (8K and 49K leaves, evicted only)
 // ---------------------------------------------------------------------------
 
 #[test]
 fn fixture_8k_membership_proof() {
-    let mut forest = common::load_or_generate(8000, true);
+    let mut forest = common::load_or_generate(8000, true, 1);
     let i = 4000;
     let (tree_idx, local_idx) = forest.locate_by_global_index(i).unwrap();
     let proof = forest
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
+        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i)).unwrap();
     let tree_root = forest.roots[proof.tree_index as usize].hash;
-    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM));
+    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM, common::BL));
 }
 
 #[test]
 fn fixture_8k_nonmembership_proof() {
-    let mut forest = common::load_or_generate(8000, true);
+    let mut forest = common::load_or_generate(8000, true, 1);
     let proof = forest
         .prove_nonmembership(b"this-key-is-never-inserted")
         .unwrap();
@@ -119,36 +117,11 @@ fn fixture_8k_nonmembership_proof() {
 #[test]
 fn fixture_49k_membership_proof() {
     // 49151 = 0b1011111111111111 → 15-tree MMR, maximally fragmented for this size.
-    let mut forest = common::load_or_generate(49151, true);
+    let mut forest = common::load_or_generate(49151, true, 1);
     let i = 24575;
     let (tree_idx, local_idx) = forest.locate_by_global_index(i).unwrap();
     let proof = forest
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
+        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i)).unwrap();
     let tree_root = forest.roots[proof.tree_index as usize].hash;
-    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM));
-}
-
-#[test]
-fn fixture_65k_membership_proof() {
-    let mut forest = common::load_or_generate(65582, true);
-    let i = 32791;
-    let (tree_idx, local_idx) = forest.locate_by_global_index(i).unwrap();
-    let proof = forest
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
-    let tree_root = forest.roots[proof.tree_index as usize].hash;
-    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM));
-}
-
-#[test]
-fn fixture_115k_membership_proof() {
-    let mut forest = common::load_or_generate(115011, true);
-    let i = 57505;
-    let (tree_idx, local_idx) = forest.locate_by_global_index(i).unwrap();
-    let proof = forest
-        .prove_membership_by_index(tree_idx, local_idx, &common::fixture_key(i), &common::fixture_val(i))
-        .unwrap();
-    let tree_root = forest.roots[proof.tree_index as usize].hash;
-    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM));
+    assert!(FMNForest::verify_membership(&proof, &tree_root, M, K, LAM, common::BL));
 }

@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 11.4-day window (bucket_leaves 32768), m = 30 — the window's cheap end, and the one cell whose filter is genuinely FULL: 344.1M entries per bucket draw 64% of 2^30 bits, leaving 47.3% set and a 22.4% false-positive rate at a bucket root. That is the price of m <= 32 being a hard ceiling — the load this row would want needs m = 33. Expect the walk to descend below a bucket root on about one probe in five, so this cell's proof sizes carry the FP term the other cells barely show. 7 buckets at 2^31 entries, 50 at 2^34; head % 32768 = 7915 / 30547. MEMORY: bucket roots plus TWO levels below them (the FP rate stays over 5% for two halvings), 350 dense 2^30/8 filters with deep caches ~50 GB at 2^34.",
+  "csv": "results/grid_bucketed/grid_11p4d_m30.csv",
+  "suites": [
+    {
+      "name": "grid-11p4d-m30",
+      "sizes": ["2^31", "2^34"],
+      "m": [30],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 32768,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 20160, 32768, 65536, 86400, 131072, 259200, 262144, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

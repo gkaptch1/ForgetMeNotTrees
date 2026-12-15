@@ -1,0 +1,119 @@
+run          20261026-1219-tron56-paper-n31m30
+date         2026-10-26T12:19:18Z
+host         tron56.umiacs.umd.edu
+kernel       Linux 5.14.0-687.56.1.el9_8.x86_64 x86_64
+commit       1ba475bdfb157ecf86610bd20c2c8fa51aa24b38
+branch       load-ladder
+rustc        rustc 1.94.1 (e408947bf 2026-03-25)
+cpu          AMD EPYC 7352 24-Core Processor
+topology     2 socket(s) x 24 core(s) x 1 thread(s)/core
+numa         2 node(s)
+cores        16 usable by this process
+cpus allowed 0-15
+slurm        job 8012238 on tron56
+store        target/p7-5p7d-n31m30-vl (2147483648 labels, n=2^31, m=30, cap=0, trie_top=10, bucket_leaves=16384, min_meta=0, tiers=design)
+cells        secs=300 warm=900s workers=1
+uniform      lookup cold/steady(seed 1001)/repeat(seed 1011), monitor absent since=uniform steady(seed 1002)/repeat(seed 1012); warm-ups on salted seeds
+load         workers=1,2,4,8,16 mixes=uniform,recent:8,absent secs=300 seed=1003 filters=81920 MiB verify=0
+caches       subtree=8192 entries / 32768 MiB, filters=131072 MiB
+cgroup mem   128 GiB (137438953472 bytes, /sys/fs/cgroup/system.slice/slurmstepd.scope/job_8012238/step_0/user/memory.max)
+auditor      adopts served head (TOFU); answers verified, chain not audited
+
+               total        used        free      shared  buff/cache   available
+Mem:             251           9         237           0           5         241
+Swap:              3           0           3
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/vol01-scratch1  3.5T  962G  2.6T  27% /scratch1
+
+=== build  [12:19:18]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.76
+	Maximum resident set size (kbytes): 50304
+ok in 1s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/build.log
+skipping suite (SKIP_TEST=1)
+auditor ADOPTS the served head (answers still verified; no genesis walk)
+per-request rows -> results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv
+
+=== lookup-cold  [12:19:19]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:05.71
+	Maximum resident set size (kbytes): 104949628
+ok in 306s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/lookup-cold.log
+
+=== lookup-steady  [12:24:25]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:26.34
+	Maximum resident set size (kbytes): 115642672
+ok in 386s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/lookup-steady.log
+
+=== lookup-repeat  [12:30:51]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:29.92
+	Maximum resident set size (kbytes): 116178336
+ok in 390s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/lookup-repeat.log
+
+=== mon-steady  [12:37:21]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:12.90
+	Maximum resident set size (kbytes): 69335804
+ok in 373s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/mon-steady.log
+
+=== mon-repeat  [12:43:34]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:55.53
+	Maximum resident set size (kbytes): 70120620
+ok in 356s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/mon-repeat.log
+=== UNIFORM CELLS (workers=1, 300s each) ===================
+store: target/p7-5p7d-n31m30-vl  n=2147483648 labels  m=30  tiers=design
+Quote lookup-steady and mon-steady. cold is the empty-cache number;
+repeat is the same cell on a second seed: its spread is the noise.
+
+--- lookup-cold ---
+
+--- lookup-steady ---
+
+--- lookup-repeat ---
+
+--- mon-steady ---
+
+--- mon-repeat ---
+
+
+=== load-lookup  [12:49:30]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 54:26.22
+	Maximum resident set size (kbytes): 102410704
+ok in 3267s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/load-lookup.log
+
+=== load-mon  [13:43:57]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 26:01.56
+	Maximum resident set size (kbytes): 76795200
+ok in 1562s -> results/p5_paper/20261026-1219-tron56-paper-n31m30/load-mon.log
+=== LOAD (closed-loop worker ladder) ===================================
+workers=1,2,4,8,16  mixes=uniform,recent:8,absent  300s per rung  seed=1003
+filter cache 81920 MiB (paper cells: 131072); verify fraction 0
+Scaling is relative to the ladder's own w=1 rung. vmstat/iostat: <step>.vmstat/.iostat.
+
+Reading each rung: req/s, scaling vs w=1, utilization/worker, fs inputs/request,
+voluntary switches/request, filter-cache hit rate / sweeps / replaced, vmstat us/sy/wa/id.
+- CPU-bound: utilization/worker ~ 1 and vmstat us+sy tracks workers/16. The 16-rung
+  req/s is the saturated rate; quote it with /s/core.
+- I/O-bound: utilization/worker << 1, wa high, bi plateaus, fs inputs/request flat.
+  The saturated rate is the drive's; quote it with the fio gate and FILTER_CACHE_MB.
+- Lock-bound: utilization/worker falls as workers rise, wa low, id high, voluntary
+  switches/request rising, fs inputs/request flat. Then schedule the deferred fixes
+  (single-flight on ArtifactCache, eviction off the request thread) and re-run only
+  the load step. Triggers: replaced > ~1% of misses, sweeps > 0 with p999 spikes,
+  or the lock signature.
+
+--- load-lookup ---
+
+--- load-mon ---
+
+skipping the mix ladders (set LADDER=1 to run them)
+canonical data: results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv (one row per op per cell, incl. mean_bytes)
+per-request rows: results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv (431290 lines, 48M)
+  columns: run,mix,workers,op,outcome,worker,label_index,micros,bytes,
+           head_epoch,since_epoch,entry_epoch,covered_leaves,covered_entries,
+           script_bytes,path_len,absence_labels,verified
+  label_index is the age axis (0 = oldest label, n-1 = newest);
+  covered_leaves is how many leaves the proof's absence region
+  spans — (entry_epoch,head] for lookups, (since_epoch,head] for
+  unchanged monitors; covered_entries is the same window in
+  entries. Join to the summary CSV on the run column.
+
+=== done  [14:09:59]
+send back the whole directory: results/p5_paper/20261026-1219-tron56-paper-n31m30

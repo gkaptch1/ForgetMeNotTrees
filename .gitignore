@@ -1,4 +1,6 @@
-# Python virtualenv (installed directly at repo root)
+# Python virtualenv: the README's `.venv/`, or one installed directly at
+# the repo root
+.venv/
 /bin/
 /include/
 /lib/
@@ -18,9 +20,21 @@ build/
 # Rust build output
 rust/target/
 
-# Pre-generated test/bench fixtures (regenerate with `cargo run --bin gen_fixtures --release`)
+# Forest fixtures: the tests generate theirs on first use; `quick_bench`'s
+# come from `cargo run --bin gen_fixtures --release`.
 rust/fixtures/
 
 # Misc
 .DS_Store
 *.pdf
+.claude/
+
+# Archives of results directories — the directories themselves are committed;
+# a tarball beside them is a binary duplicate.
+*.tgz
+*.tar.gz
+rust/results/**/ops.csv
+
+# Per-request serving rows: a run directory commits them gzipped
+# (`serving_ops.csv.gz`); the uncompressed copy is tens of MB.
+rust/results/**/serving_ops.csv

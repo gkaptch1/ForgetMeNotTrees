@@ -3,6 +3,7 @@ name = "merkle-bloom"
 version = "0.1.0"
 edition = "2021"
 description = "Forget-me-not Trees with sparse Bloom-Merkle filters and key transparency"
+license = "MIT"
 
 [lib]
 name = "merkle_bloom"
@@ -11,37 +12,32 @@ path = "src/lib.rs"
 [dependencies]
 blake3 = "1"
 thiserror = "1"
+# ECVRF-EDWARDS25519-SHA512-TAI (RFC 9381) for the per-(identity, bucket) labels.
+curve25519-dalek = "4"
+sha2 = "0.10"
 
-# Compression (matching Python: bz2, zlib, lzma; optional: zstd, snappy)
-bzip2 = "0.4"
-flate2 = "1"
-xz2 = "0.1"
-zstd = { version = "0.13", optional = true }
-snap = { version = "1", optional = true }
 rayon = "1"
 rand = "0.8"
+crc32fast = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dashmap = "6"
 tikv-jemallocator = "0.6"
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "signal", "sync", "time"] }
+clap = { version = "4", features = ["derive"] }
+hdrhistogram = "7"
+
+ureq = { version = "3", default-features = false }
+crossbeam-channel = "0.5"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
 
 [features]
 default = []
-zstd-compression = ["dep:zstd"]
-snappy-compression = ["dep:snap"]
-trace-prove = []
 verify-timing = []
-
-[dev-dependencies]
-criterion = { version = "0.5", features = ["html_reports"] }
-
-[[bin]]
-name = "ef_size_sweep"
-
-[[bin]]
-name = "latest_virtual_bench"
-path = "src/bin/latest_virtual_bench.rs"
-
-[[bench]]
-name = "bench"
-harness = false

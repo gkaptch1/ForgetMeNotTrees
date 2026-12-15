@@ -1,0 +1,24 @@
+{
+  "_comment": "Bucketed labels at the store's operating point (m = 30: nothing above bucket height carries a filter, so the auditor's budget goes to the in-bucket filters): 2^31 entries in 65,536-entry leaves (32,768 leaves, one per commit), bucket_leaves 2048 = 2^27 entries per bucket. One run draws three curves over one x-axis: the plain `latest` reference, the bucketed lookup, and the bucketed monitor swept over the window it covers. Directly comparable with serving_bench.sh on a real store.",
+  "csv": "results/latest_bucketed_m30.csv",
+  "suites": [
+    {
+      "name": "bucketed-m30-cap65536",
+      "sizes": ["2^31"],
+      "m": [30],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 65536,
+      "max_entries_per_leaf": 65536,
+      "sweep_epochs": 64,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "bucket_leaves": 2048,
+      "since_leaves": [1, 8, 64, 512, 2048, 4096, 8192, 16384, 32768],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

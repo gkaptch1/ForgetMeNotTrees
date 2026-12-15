@@ -1,0 +1,60 @@
+{
+  "_comment": "The laptop smoke for the 44,700-rate cells: the same SHAPE at 2^21 entries, where a run is seconds. 44,700-entry leaves (47 leaves, cap 0) over 4-leaf buckets keeps 11 full buckets and a non-empty open bucket (47 % 4 = 3), and the three suites cover the three m values a laptop can hold. What it proves is that the ladder produces all three proof types, that every probe's proof verifies against the roots the bench generated, and that the bucketed machinery runs at this rate's shape. It does NOT stand in for a cell's numbers: the per-bucket opening depends on m and on the filter load, both of which the full-size cells change. The ten cells' own JSONs are checked for parsing and for their invariants by tests/test_grid_configs.rs, which is the other half of the smoke.",
+  "csv": "target/grid_bucketed/rate44700/grid_smoke.csv",
+  "suites": [
+    {
+      "name": "smoke-r44700-m20",
+      "sizes": ["2^21"],
+      "m": [20],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 44700,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 4,
+      "sweep_epochs": 4,
+      "probes": 4,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 4, 8, 24],
+      "vrf_seed": 1,
+      "seed": 1
+    },
+    {
+      "name": "smoke-r44700-m22",
+      "sizes": ["2^21"],
+      "m": [22],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 44700,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 4,
+      "sweep_epochs": 4,
+      "probes": 4,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 4, 8, 24],
+      "vrf_seed": 1,
+      "seed": 1
+    },
+    {
+      "name": "smoke-r44700-m24",
+      "sizes": ["2^21"],
+      "m": [24],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 44700,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 4,
+      "sweep_epochs": 4,
+      "probes": 4,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 4, 8, 24],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

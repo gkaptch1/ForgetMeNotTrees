@@ -5,7 +5,7 @@
 //! leaf counts, and outputs a comparison CSV.
 //!
 //! Usage:
-//!   cargo run --bin kt_compare --release -- --input one_week.csv [OPTIONS]
+//!   cargo run --bin kt_compare --release -- --input data/feb_1_2026.csv [OPTIONS]
 
 use std::collections::HashSet;
 use std::env;
@@ -16,11 +16,13 @@ use std::time::Instant;
 use rayon::prelude::*;
 
 use merkle_bloom::bloom::{bloom_hashes_array, SimpleBloom};
+use merkle_bloom::fmn::leaf_digest;
 use merkle_bloom::key_transparency::{
-    compress_bloom_indices, forest_root_from_summaries, verify_digest_only_proof,
-    DigestOnlyExtensionProof, TreeSummary,
+    compress_bloom_indices, forest_root_from_summaries, simulate_bulk_merge_with_blooms,
+    verify_digest_only_proof, DigestOnlyExtensionProof, OldBloomTrust, TreeSummary,
 };
 use merkle_bloom::proofs::CompressedBloom;
+use merkle_bloom::trie::EntryTrie;
 
 // ============================================================================
 // PRF-based leaf key generation (simplified from virtual_bench.rs)
@@ -35,7 +37,7 @@ impl LeafGen {
         Self { seed }
     }
 
-    fn leaf_key_only(&self, index: u64) -> [u8; 16] {
+    fn entry_key_only(&self, index: u64) -> [u8; 16] {
         let mut buf = [0u8; 12];
         buf[..4].copy_from_slice(b"key\0");
         buf[4..].copy_from_slice(&index.to_be_bytes());
@@ -44,25 +46,44 @@ impl LeafGen {
         key.copy_from_slice(&key_hash.as_bytes()[..16]);
         key
     }
+
+    fn entry_value(&self, index: u64) -> [u8; 32] {
+        let mut buf = [0u8; 12];
+        buf[..4].copy_from_slice(b"val\0");
+        buf[4..].copy_from_slice(&index.to_be_bytes());
+        *blake3::keyed_hash(&self.seed, &buf).as_bytes()
+    }
 }
 
 // ============================================================================
-// MMR decomposition
+// Batch slicing
 // ============================================================================
 
-fn mmr_tree_sizes(n_leaves: u64) -> Vec<u64> {
-    let mut sizes = Vec::new();
-    for bit in (0..64).rev() {
-        if n_leaves & (1u64 << bit) != 0 {
-            sizes.push(1u64 << bit);
-        }
+/// The epoch's `n_entries` keys sliced into leaves of at most `cap`
+/// entries — `cap == 0` means one leaf for the whole batch. Mirrors
+/// `fmn::slice_batch`.
+fn slice_batch(n_entries: u64, cap: u64) -> Vec<(u64, u64)> {
+    let c = if cap == 0 { n_entries } else { cap };
+    let c = c.max(1);
+    let mut out = Vec::with_capacity(((n_entries + c - 1) / c) as usize);
+    let mut lo = 0u64;
+    while lo < n_entries {
+        let hi = (lo + c).min(n_entries);
+        out.push((lo, hi));
+        lo = hi;
     }
-    sizes
+    out
 }
 
 // ============================================================================
 // Parallel bloom computation (simplified from virtual_bench.rs)
 // ============================================================================
+
+/// Above this many keys, building a dense filter and scanning its bits
+/// beats sorting `k · count` positions. Below it the dense path is a trap:
+/// it allocates `2^m/8` bytes and walks all `2^m` bits for a slice that
+/// may hold a single key, and an epoch at cap 1 has one slice per key.
+const DENSE_INDEX_THRESHOLD: u64 = 1 << 16;
 
 fn compute_bloom_indices_par(
     gen: &LeafGen,
@@ -72,6 +93,20 @@ fn compute_bloom_indices_par(
     base: u64,
     count: u64,
 ) -> Vec<u32> {
+    if count < DENSE_INDEX_THRESHOLD {
+        let mut idx: Vec<u32> = Vec::with_capacity((count * k as u64) as usize);
+        for i in base..base + count {
+            let key = gen.entry_key_only(i);
+            let positions = bloom_hashes_array::<4>(&key, m, k);
+            for &p in &positions[..k as usize] {
+                idx.push(p as u32);
+            }
+        }
+        idx.sort_unstable();
+        idx.dedup();
+        return idx;
+    }
+
     let chunk_size = 4096u64;
     let n_chunks = (count + chunk_size - 1) / chunk_size;
 
@@ -83,7 +118,7 @@ fn compute_bloom_indices_par(
                 let start = c * chunk_size;
                 let end = (start + chunk_size).min(count);
                 for i in start..end {
-                    let key = gen.leaf_key_only(base + i);
+                    let key = gen.entry_key_only(base + i);
                     let positions = bloom_hashes_array::<4>(&key, m, k);
                     for &p in &positions[..k as usize] {
                         let idx = p as usize;
@@ -119,63 +154,107 @@ fn compute_bloom_indices_par(
 // Proof size computation
 // ============================================================================
 
-const SUMMARY_SIZE: usize = 32 + 32 + 8 + 4; // tree_hash + bloom_root + epoch + size
+/// A leaf summary on the wire: tree_hash + bloom_root + size +
+/// n_entries + has_trie_root + trie_root.
+const LEAF_SUMMARY_SIZE: usize = 32 + 32 + 4 + 8 + 1 + 32;
 
+/// The epoch's bundle: one summary and one compressed filter per LEAF the
+/// epoch adds. At `cap == 0` the whole batch is a single leaf, so the
+/// payload is one summary and one filter no matter how many keys the
+/// epoch carried.
 fn compute_stateful_epoch_proof_size(
     total_keys: u64,
     seed: [u8; 32],
     m: u32,
     k: u32,
     lam: u32,
+    cap: u64,
     verify: bool,
     row_epoch: u64,
 ) -> (usize, Option<f64>) {
     let gen = LeafGen::new(seed);
-    let tree_sizes = mmr_tree_sizes(total_keys);
-    let n_trees = tree_sizes.len();
+    let slices = slice_batch(total_keys, cap);
+    let n_leaves = slices.len();
 
     let mut bloom_bytes = 0usize;
-    let mut base = 0u64;
-    let mut summaries: Vec<TreeSummary> = if verify { Vec::with_capacity(n_trees) } else { Vec::new() };
-    let mut blooms: Vec<CompressedBloom> = if verify { Vec::with_capacity(n_trees) } else { Vec::new() };
+    let mut summaries: Vec<TreeSummary> = if verify { Vec::with_capacity(n_leaves) } else { Vec::new() };
+    let mut blooms: Vec<CompressedBloom> = if verify { Vec::with_capacity(n_leaves) } else { Vec::new() };
+    let mut indices_per_leaf: Vec<Option<Vec<u32>>> =
+        if verify { Vec::with_capacity(n_leaves) } else { Vec::new() };
+    // Every summary here is a LEAF, which always carries a filter; the
+    // grid only matters for the carries the auditor replays above them.
+    let bucket_leaves = merkle_bloom::store::DEFAULT_BUCKET_LEAVES;
 
-    for &sz in &tree_sizes {
-        let indices = compute_bloom_indices_par(&gen, m, k, lam, base, sz);
+    for &(lo, hi) in &slices {
+        let indices = compute_bloom_indices_par(&gen, m, k, lam, lo, hi - lo);
         let compressed = compress_bloom_indices(&indices, m);
         bloom_bytes += 1 + 4 + compressed.data.len();
 
         if verify {
             let bloom_root = SimpleBloom::merkleize_sparse(&indices, m, k, lam);
-            let mut th_input = [0u8; 32 + 8 + 8];
-            th_input[..32].copy_from_slice(&seed);
-            th_input[32..40].copy_from_slice(&base.to_be_bytes());
-            th_input[40..].copy_from_slice(&sz.to_be_bytes());
-            let tree_hash = *blake3::hash(&th_input).as_bytes();
+            // A real leaf summary: the trie root over this slice's
+            // entries, and a tree_hash the auditor recomputes from it.
+            let entries: Vec<(Vec<u8>, Vec<u8>)> = (lo..hi)
+                .map(|i| (gen.entry_key_only(i).to_vec(), gen.entry_value(i).to_vec()))
+                .collect();
+            let trie_root = EntryTrie::build(entries)
+                .expect("derived batch labels are distinct")
+                .root();
+            let n_entries = hi - lo;
             summaries.push(TreeSummary {
-                tree_hash,
-                bloom_root,
-                epoch: row_epoch,
-                size: sz as u32,
+                tree_hash: leaf_digest(&trie_root, &bloom_root, n_entries as u32),
+                bloom_root: Some(bloom_root),
+                size: 1,
+                n_entries,
+                trie_root: Some(trie_root),
             });
             blooms.push(compressed);
+            indices_per_leaf.push(Some(indices));
         }
-
-        base += sz;
     }
 
-    let bytes = n_trees * SUMMARY_SIZE + bloom_bytes;
+    let bytes = n_leaves * LEAF_SUMMARY_SIZE + bloom_bytes;
 
     let verify_ms = if verify {
-        let proof = DigestOnlyExtensionProof {
-            old_tree_summaries: summaries,
-            old_tree_blooms: blooms,
-            new_tree_summaries: Vec::new(),
-            new_tree_blooms: Vec::new(),
+        // The client holds the previous root and receives this epoch's
+        // leaves: the auditor recomputes each leaf digest, replays the
+        // batch's own carries, and merges the result.
+        let old_summaries: Vec<TreeSummary> = Vec::new();
+        // The head folds in the running filter over the open bucket, which
+        // for an empty old forest is the empty one.
+        let old_running = merkle_bloom::key_transparency::empty_running_root(m, k, lam);
+        let old_root = forest_root_from_summaries(&old_summaries, &old_running);
+        let new_root = {
+            let (final_summaries, merged, _closed) = simulate_bulk_merge_with_blooms(
+                &old_summaries,
+                &[],
+                &summaries,
+                &merkle_bloom::key_transparency::pending_from_sparse_lists(
+                    &indices_per_leaf, m, k, lam,
+                ),
+                m, k, lam, bucket_leaves, OldBloomTrust::Untrusted,
+            )
+            .expect("the bench's own leaf summaries must audit");
+            let running = merkle_bloom::key_transparency::running_root_from_roots(
+                final_summaries.iter().zip(merged.iter()).map(|(ts, b)| (ts.size, b.as_slice(&[]))),
+                m,
+                k,
+                lam,
+                bucket_leaves,
+            )
+            .expect("every in-bucket root came back with its list");
+            forest_root_from_summaries(&final_summaries, &running)
         };
-        let old_root = forest_root_from_summaries(&proof.old_tree_summaries);
+        let proof = DigestOnlyExtensionProof {
+            old_tree_summaries: old_summaries,
+            old_tree_blooms: Vec::new(),
+            new_tree_summaries: summaries,
+            new_tree_blooms: blooms,
+        };
         let t0 = Instant::now();
-        let result =
-            verify_digest_only_proof(&old_root, &old_root, &proof, m, k, lam, row_epoch);
+        let result = verify_digest_only_proof(
+            &old_root, &new_root, &proof, m, k, lam, bucket_leaves,
+        );
         let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
         assert!(
             result.is_some(),
@@ -240,12 +319,20 @@ fn main() {
 
     let mut input_path: Option<String> = None;
     let mut output_path: Option<String> = None;
-    let mut m: u32 = 27;
+    // m = 30 is the operating point: nothing above bucket height carries a
+    // filter, so the auditor's budget goes to the in-bucket ones.
+    let mut m: u32 = 30;
     let mut k: u32 = 2;
     let mut lam: u32 = 256;
     let mut trials: usize = 5;
     let mut base_seed: u64 = 42;
     let mut verify: bool = false;
+    // One leaf per epoch batch — the scheme's natural mode, and the
+    // store's own default. Cap 1 is the worst possible setting for THIS
+    // benchmark: an epoch bundle carries one 117-byte summary and one
+    // filter per LEAF, so cap 1 pays that per KEY and inflates the
+    // payload ~35x.
+    let mut max_entries_per_leaf: u64 = 0;
 
     let mut i = 1;
     while i < args.len() {
@@ -281,15 +368,22 @@ fn main() {
             "--verify" => {
                 verify = true;
             }
+            "--max-entries-per-leaf" => {
+                i += 1;
+                max_entries_per_leaf = args[i].parse().unwrap();
+            }
             "--help" | "-h" => {
                 eprintln!("Usage: kt_compare --input <csv> [OPTIONS]");
                 eprintln!("  --input <path>     Input WhatsApp CSV (required)");
                 eprintln!("  --output <path>    Output CSV (default: stdout)");
-                eprintln!("  --m 27             Bloom filter m parameter");
+                eprintln!("  --m 30             Bloom filter m parameter (default: the operating point)");
                 eprintln!("  --k 2              Bloom filter k parameter");
                 eprintln!("  --lam 256          Bloom chunk size");
                 eprintln!("  --trials 5         Trials per row");
                 eprintln!("  --seed 42          Base PRF seed");
+                eprintln!("  --max-entries-per-leaf 0  Entries per FMN leaf (0 = one leaf per epoch,");
+                eprintln!("                            the default; the payload is per LEAF, so a");
+                eprintln!("                            cap of 1 pays a summary + filter per KEY)");
                 eprintln!("  --verify           Call verify_digest_only_proof on each row");
                 return;
             }
@@ -308,17 +402,21 @@ fn main() {
 
     let rows = parse_csv(&input_path);
     eprintln!(
-        "Loaded {} rows from {} (m={}, k={}, lam={}, trials={}, verify={})",
+        "Loaded {} rows from {} (m={}, k={}, lam={}, trials={}, cap={}, verify={})",
         rows.len(),
         input_path,
         m,
         k,
         lam,
         trials,
+        max_entries_per_leaf,
         verify
     );
 
-    const HEADER: &str = "epoch,total_keys,whatsapp_proof_kb,our_proof_kb,verify_ms";
+    // The cap decides this benchmark's headline number, so it is a column:
+    // a CSV says which cap produced it.
+    const HEADER: &str =
+        "epoch,total_keys,whatsapp_proof_kb,our_proof_kb,verify_ms,entries_per_leaf";
 
     // Resume support: read completed epochs from existing output file
     let mut completed: HashSet<u64> = HashSet::new();
@@ -385,7 +483,7 @@ fn main() {
             for t in 0..trials {
                 let seed = trial_seed(base_seed, t);
                 let (bytes, vm) = compute_stateful_epoch_proof_size(
-                    total_keys, seed, m, k, lam, verify, row.epoch,
+                    total_keys, seed, m, k, lam, max_entries_per_leaf, verify, row.epoch,
                 );
                 total_bytes += bytes;
                 if let Some(v) = vm {
@@ -408,8 +506,9 @@ fn main() {
 
         writeln!(
             out,
-            "{},{},{:.1},{:.1},{}",
-            row.epoch, total_keys, row.proof_size_kb, our_kb, verify_field
+            "{},{},{:.1},{:.1},{},{}",
+            row.epoch, total_keys, row.proof_size_kb, our_kb, verify_field,
+            max_entries_per_leaf
         )
         .unwrap();
         out.flush().unwrap();

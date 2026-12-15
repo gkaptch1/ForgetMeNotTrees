@@ -29,6 +29,12 @@ pub struct EvolutionPlan {
     pub m: u32,
     pub k: u32,
     pub lam: u32,
+    /// Entries per FMN leaf (0 = one leaf per epoch batch).
+    pub max_entries_per_leaf: u32,
+    /// Leaves per bucket — a power of two. Part of what the
+    /// evolution's forests commit, so a fixture built under one value is
+    /// not readable under another.
+    pub bucket_leaves: u64,
     pub stages: Vec<Stage>,
     pub checkpoints: Vec<CheckpointDef>,
 }
@@ -134,7 +140,13 @@ fn select_spread(existing_keys: usize, count: usize, epoch: usize) -> Vec<usize>
 
 /// Build an evolution from scratch and write checkpoints to `fixture_dir`.
 pub fn build_evolution(plan: &EvolutionPlan, fixture_dir: &str) {
-    let mut forest = FMNForest::with_evict(plan.m, plan.k, plan.lam);
+    let mut forest = FMNForest::with_evict(
+        plan.m,
+        plan.k,
+        plan.lam,
+        plan.max_entries_per_leaf,
+        plan.bucket_leaves,
+    );
     let mut state = EvolutionState {
         next_key_index: 0,
         current_epoch: 0,
@@ -162,8 +174,9 @@ pub fn continue_evolution(plan: &EvolutionPlan, fixture_dir: &str, from_checkpoi
     let mut forest = FMNForest::load_from_file(&fmnf_path)
         .unwrap_or_else(|e| panic!("load forest {}: {e}", fmnf_path.display()));
 
-    // Warm root bloom caches so merges during bulk_add can proceed.
-    for root in &forest.roots {
+    // Warm root bloom caches so merges during bulk_add can proceed. A root
+    // above bucket height carries no filter, so there is nothing to warm.
+    for root in forest.roots.iter().filter(|r| r.bloom_root.is_some()) {
         root.get_bloom(plan.m, plan.k, plan.lam);
     }
 
@@ -243,7 +256,7 @@ fn run_evolution(
                 print!(", {n_upd} updates");
             }
             println!(
-                " → {} total leaves ({:.1}s)",
+                " → {} total entries ({:.1}s)",
                 state.total_leaves,
                 elapsed.as_secs_f64()
             );
@@ -300,8 +313,9 @@ fn save_checkpoint(
         t.elapsed().as_secs_f64()
     );
 
-    // Warm root caches back up for next epoch.
-    for root in &forest.roots {
+    // Warm root caches back up for next epoch (roots above bucket height
+    // carry no filter).
+    for root in forest.roots.iter().filter(|r| r.bloom_root.is_some()) {
         root.get_bloom(plan.m, plan.k, plan.lam);
     }
 }
@@ -563,12 +577,18 @@ pub fn load_probes(fixture_dir: &str, checkpoint_name: &str) -> Vec<ProbeTarget>
 /// Stage 1: 16 epochs × 50,000 fresh, 15 updates (Spread)
 ///
 /// Checkpoints after epochs 1, 9, and 17.
+///
+/// Every epoch is ONE leaf (cap 0): one commit is one leaf, and an entry's
+/// epoch is its leaf position plus one, so probe epochs (counted from 0
+/// here) are proved at `entry_epoch + 1`.
 pub fn default_evolution() -> EvolutionPlan {
     EvolutionPlan {
         name: "default".into(),
         m: 27,
         k: 2,
         lam: 256,
+        max_entries_per_leaf: 0,
+        bucket_leaves: crate::store::DEFAULT_BUCKET_LEAVES,
         stages: vec![
             Stage {
                 num_epochs: 2,

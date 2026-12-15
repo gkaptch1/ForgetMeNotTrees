@@ -1,0 +1,478 @@
+Changes to the whatsapp_kt_auditor example of AKD
+(https://github.com/facebook/akd, dual-licensed MIT / Apache-2.0), against
+commit 993d006 ("Prepare for 0.12.0 release"). They add the decode-only scan
+subcommand (-s), the v2 bucket (--v2) and a value histogram (-v), and count
+stale markers with v1's constant, which v2 also writes. Used by
+scrape_whatsapp_kt.sh; apply with `git apply` in an AKD checkout.
+
+diff --git a/examples/src/whatsapp_kt_auditor/auditor.rs b/examples/src/whatsapp_kt_auditor/auditor.rs
+index 8460dec..1b9fbcd 100644
+--- a/examples/src/whatsapp_kt_auditor/auditor.rs
++++ b/examples/src/whatsapp_kt_auditor/auditor.rs
+@@ -9,14 +9,28 @@
+ 
+ use super::EpochSummary;
+ 
++use akd::local_auditing::AuditBlobName;
++use akd::{AzksValue, Configuration};
+ use anyhow::{anyhow, bail, Result};
+ use clap::{Parser, Subcommand};
+ use std::convert::TryFrom;
+ use xml::reader::XmlEvent;
+ use xml::EventReader;
+ 
++/// Returns the stale AzksValue for the given protocol version. Measured
++/// 2026-10-26 (`-v` on v2 epochs 1336513-1336515): v2's marker is the SAME
++/// constant as v1's, H(EMPTY_VALUE) — 45.7% of its insertions, 2d3adedf... —
++/// and not the experimental configuration's, which is what this returned
++/// for v2 before and why every v2 scan reported `updated=0`. The parameter
++/// stays so a different v2 constant could be reinstated in one place.
++fn stale_value(_is_v2: bool) -> AzksValue {
++    super::TC::stale_azks_value()
++}
++
+ // Constant strings specific to the XML returned from the Cloudfront bucket query
+ const KEY_STR: &str = "Key";
++const LAST_MODIFIED_STR: &str = "LastModified";
++const CONTENTS_STR: &str = "Contents";
+ const IS_TRUNCATED_STR: &str = "IsTruncated";
+ const TRUE_STR: &str = "true";
+ 
+@@ -40,27 +54,92 @@ pub struct AuditArgs {
+     command: AuditCommand,
+ }
+ 
+-pub(crate) async fn audit_epoch(blob: akd::local_auditing::AuditBlob) -> Result<String> {
++/// Result of auditing an epoch, including key update statistics
++pub(crate) struct AuditResult {
++    pub epoch: u64,
++    /// Total leaf nodes inserted in the AZKS tree this epoch
++    pub total_insertions: usize,
++    /// Number of fresh (new version) entries — equals the number of distinct keys changed
++    pub fresh_count: usize,
++    /// Number of stale (old version) markers — equals the number of existing keys that were updated
++    pub stale_count: usize,
++}
++
++pub(crate) async fn audit_epoch(blob: akd::local_auditing::AuditBlob) -> Result<AuditResult> {
+     // decode the proof
+     let (end_epoch, p_hash, c_hash, proof) = blob.decode().map_err(|err| anyhow!("{:?}", err))?;
+ 
++    // Count stale vs fresh insertions
++    let stale_value = super::TC::stale_azks_value();
++    let total_insertions = proof.inserted.len();
++    let stale_count = proof.inserted.iter().filter(|e| e.value == stale_value).count();
++    let fresh_count = total_insertions - stale_count;
++
+     // verify it
+-    if let Err(akd_error) = akd::auditor::audit_verify::<super::TC>(
++    let verified = akd::auditor::audit_verify::<super::TC>(
+         vec![p_hash, c_hash],
+         akd::AppendOnlyProof {
+             proofs: vec![proof],
+             epochs: vec![end_epoch - 1], // Note that the AppendOnlyProof struct expects epochs to begin with the starting epoch, not the ending epoch
+         },
+     )
+-    .await
+-    {
++    .await;
++
++    if let Err(akd_error) = &verified {
+         bail!("Audit proof for epoch {end_epoch} failed to verify with error: {akd_error}")
+-    } else {
+-        // verification passed, generate the appropriate QR code
+-        Ok(format!(
+-            "Audit proof for epoch {end_epoch} has verified successfully!"
+-        ))
+     }
++
++    Ok(AuditResult {
++        epoch: end_epoch,
++        total_insertions,
++        fresh_count,
++        stale_count,
++    })
++}
++
++/// Decode an audit blob and extract key update counts without running verification.
++pub(crate) fn decode_epoch_counts(blob: akd::local_auditing::AuditBlob, is_v2: bool) -> Result<AuditResult> {
++    let (end_epoch, _p_hash, _c_hash, proof) =
++        blob.decode().map_err(|err| anyhow!("{:?}", err))?;
++
++    let sv = stale_value(is_v2);
++    let total_insertions = proof.inserted.len();
++    let stale_count = proof
++        .inserted
++        .iter()
++        .filter(|e| e.value == sv)
++        .count();
++    let fresh_count = total_insertions - stale_count;
++
++    Ok(AuditResult {
++        epoch: end_epoch,
++        total_insertions,
++        fresh_count,
++        stale_count,
++    })
++}
++
++/// One epoch's inserted VALUES ranked by how often they repeat, with the
++/// epoch number and the total insertion count. A real key's value is
++/// unique, so a value shared by thousands of leaves is the protocol's stale
++/// marker and its count is the number of key updates in the epoch; no
++/// repeated value means the protocol writes no markers. Decode only, no
++/// verification, so it works for v2 whose marker constant is not public.
++pub(crate) fn value_histogram(
++    blob: akd::local_auditing::AuditBlob,
++    top: usize,
++) -> Result<(u64, usize, Vec<([u8; 32], usize)>)> {
++    let (end_epoch, _p_hash, _c_hash, proof) =
++        blob.decode().map_err(|err| anyhow!("{:?}", err))?;
++    let total = proof.inserted.len();
++    let mut counts: std::collections::HashMap<[u8; 32], usize> = std::collections::HashMap::new();
++    for e in &proof.inserted {
++        *counts.entry(e.value.0).or_insert(0) += 1;
++    }
++    let mut ranked: Vec<([u8; 32], usize)> = counts.into_iter().collect();
++    ranked.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
++    ranked.truncate(top);
++    Ok((end_epoch, total, ranked))
+ }
+ 
+ pub(crate) fn display_audit_proofs_info(info: &mut [EpochSummary]) -> Result<String> {
+@@ -160,28 +239,51 @@ async fn get_xml(url: &str, params: &[(String, String)]) -> Result<(Vec<EpochSum
+     let mut results = vec![];
+ 
+     let mut is_truncated = false;
+-    let mut should_push = false;
++    let mut should_read_key = false;
++    let mut should_read_last_modified = false;
+     let mut should_check_truncated = false;
+ 
++    // Track fields within each <Contents> element
++    let mut current_key: Option<String> = None;
++    let mut current_last_modified: Option<String> = None;
++
+     let parser = EventReader::from_str(&resp);
+     for event in parser {
+         match event {
+             Ok(XmlEvent::StartElement { name, .. }) => {
+                 if name.local_name == KEY_STR {
+-                    should_push = true;
++                    should_read_key = true;
++                } else if name.local_name == LAST_MODIFIED_STR {
++                    should_read_last_modified = true;
+                 } else if name.local_name == IS_TRUNCATED_STR {
+                     should_check_truncated = true;
+                 }
+             }
+             Ok(XmlEvent::Characters(text)) => {
+-                if should_push {
+-                    results.push(EpochSummary::try_from(text.as_str())?);
+-                    should_push = false;
++                if should_read_key {
++                    current_key = Some(text);
++                    should_read_key = false;
++                } else if should_read_last_modified {
++                    current_last_modified = Some(text);
++                    should_read_last_modified = false;
+                 } else if should_check_truncated {
+                     is_truncated = text == TRUE_STR;
+                     should_check_truncated = false;
+                 }
+             }
++            Ok(XmlEvent::EndElement { name }) => {
++                if name.local_name == CONTENTS_STR {
++                    if let Some(key) = current_key.take() {
++                        let name =
++                            AuditBlobName::try_from(key.as_str()).map_err(|err| anyhow!("{:?}", err))?;
++                        results.push(EpochSummary {
++                            name,
++                            key,
++                            last_modified: current_last_modified.take().unwrap_or_default(),
++                        });
++                    }
++                }
++            }
+             Err(e) => println!("Error with parsing XML: {e}"),
+             _ => (),
+         }
+diff --git a/examples/src/whatsapp_kt_auditor/mod.rs b/examples/src/whatsapp_kt_auditor/mod.rs
+index bdd05d7..a142e79 100644
+--- a/examples/src/whatsapp_kt_auditor/mod.rs
++++ b/examples/src/whatsapp_kt_auditor/mod.rs
+@@ -10,16 +10,18 @@
+ mod auditor;
+ 
+ use akd::local_auditing::AuditBlobName;
+-use anyhow::{anyhow, bail, Result};
++use anyhow::{bail, Result};
+ use clap::{Parser, Subcommand};
+ use dialoguer::theme::ColorfulTheme;
+ use dialoguer::{Input, Select};
+ use indicatif::{ProgressBar, ProgressStyle};
+-use std::convert::TryFrom;
++use std::io::Write;
+ use std::time::Duration;
+ 
+-// Default domain for WhatsApp's key transparency audit proofs
+-const WHATSAPP_KT_DOMAIN: &str = "https://d1tfr3x7n136ak.cloudfront.net";
++// Default domain for WhatsApp's key transparency audit proofs (v1)
++const WHATSAPP_KT_V1_DOMAIN: &str = "https://d1tfr3x7n136ak.cloudfront.net";
++// Domain for the updated WhatsApp key transparency protocol (v2)
++const WHATSAPP_KT_V2_DOMAIN: &str = "https://d4ttn6vhp3mg0.cloudfront.net";
+ type TC = akd::WhatsAppV1Configuration;
+ 
+ /// Represents the summary of an epoch, and a unique key referring to the raw object in native storage (if needed)
+@@ -29,24 +31,19 @@ pub struct EpochSummary {
+     pub name: AuditBlobName,
+     /// Unique idenfier for the blob in question
+     pub key: String,
+-}
+-
+-impl TryFrom<&str> for EpochSummary {
+-    type Error = anyhow::Error;
+-
+-    fn try_from(potential_key: &str) -> Result<Self, Self::Error> {
+-        let name = AuditBlobName::try_from(potential_key).map_err(|err| anyhow!("{:?}", err))?;
+-
+-        Ok(Self {
+-            name,
+-            key: potential_key.to_string(),
+-        })
+-    }
++    /// The last modified timestamp from storage (ISO 8601)
++    pub last_modified: String,
+ }
+ 
+ #[derive(Parser, Debug, Clone)]
+ #[clap(author, about, long_about = None)]
+ pub(crate) struct CliArgs {
++    /// Override the CloudFront bucket URL (defaults to v1 bucket; use v2 URL for the new protocol)
++    #[clap(long, default_value = WHATSAPP_KT_V1_DOMAIN)]
++    url: String,
++    /// Use the v2 protocol bucket
++    #[clap(long)]
++    v2: bool,
+     /// The type of command to run
+     #[clap(subcommand)]
+     command: Command,
+@@ -66,6 +63,32 @@ enum Command {
+     /// Indicate that only the latest epoch should be audited
+     #[clap(short_flag = 'l', name = "Audit only the latest epoch")]
+     AuditLatest,
++    /// Scan a range of epochs and output key update counts to CSV (decode only, no verification)
++    #[clap(short_flag = 's', name = "Scan a range of epochs to CSV")]
++    Scan {
++        /// Starting epoch (inclusive)
++        #[clap(long)]
++        start: u64,
++        /// Ending epoch (inclusive)
++        #[clap(long)]
++        end: u64,
++        /// Output CSV file path (default: epoch_stats.csv)
++        #[clap(long, default_value = "epoch_stats.csv")]
++        output: String,
++    },
++    /// Rank one epoch's inserted VALUES by how often they repeat (decode only).
++    /// A real key's value is unique; a value shared by thousands of leaves is
++    /// the stale marker, and its count is the epoch's update count. Settles
++    /// whether v2 writes markers, and what its marker constant is.
++    #[clap(short_flag = 'v', name = "Rank an epoch's inserted values by repeats")]
++    Values {
++        /// The epoch to decode
++        #[clap(long)]
++        epoch: u64,
++        /// How many of the most-repeated values to print
++        #[clap(long, default_value_t = 5)]
++        top: usize,
++    },
+ }
+ 
+ #[derive(Debug)]
+@@ -80,21 +103,77 @@ struct CliOption {
+ }
+ 
+ pub(crate) async fn render_cli(args: CliArgs) -> Result<()> {
++    let url = if args.v2 {
++        WHATSAPP_KT_V2_DOMAIN
++    } else {
++        &args.url
++    };
++    let is_v2 = args.v2 || url.contains("d4ttn6vhp3mg0");
++    if is_v2 {
++        println!("Using v2 bucket: {url}");
++    }
++
+     match args.command {
+         Command::AuditLatest => {
+             // Just audit the latest epoch and exit
+-            let proofs = load_all_proofs().await?;
++            let proofs = load_all_proofs(url).await?;
+             let latest_epoch_summary = proofs.last().expect("No epochs found");
+-            do_epoch_audit(latest_epoch_summary).await?;
++            do_epoch_audit(url, is_v2, latest_epoch_summary).await?;
+             return Ok(());
+         }
+         Command::Epoch { epoch } => {
+-            let epoch_summary = auditor::get_proof_from_epoch(WHATSAPP_KT_DOMAIN, epoch).await?;
+-            do_epoch_audit(&epoch_summary).await?;
++            let epoch_summary = auditor::get_proof_from_epoch(url, epoch).await?;
++            do_epoch_audit(url, is_v2, &epoch_summary).await?;
++            return Ok(());
++        }
++        Command::Scan { start, end, output } => {
++            if start > end {
++                bail!("Start epoch ({start}) must be <= end epoch ({end})");
++            }
++            do_epoch_scan(url, is_v2, start, end, &output).await?;
++            return Ok(());
++        }
++        Command::Values { epoch, top } => {
++            let epoch_summary = auditor::get_proof_from_epoch(url, epoch).await?;
++            let blob = auditor::get_proof(url, &epoch_summary).await?;
++            let size_kb = blob.data.len() as f64 / 1024.0;
++            let (end_epoch, total, ranked) = auditor::value_histogram(blob, top)?;
++            let v1_marker = <TC as akd::Configuration>::stale_azks_value().0;
++            let exp_marker = <akd::ExperimentalConfiguration<akd::ExampleLabel> as akd::Configuration>::stale_azks_value().0;
++            println!(
++                "epoch {end_epoch} [{}]: {total} leaf insertions, {size_kb:.1} KB",
++                epoch_summary.last_modified
++            );
++            println!("most repeated inserted values (count, share, value):");
++            for (value, n) in &ranked {
++                let tag = if *value == v1_marker {
++                    "   <- the v1 stale marker, H(EMPTY_VALUE)"
++                } else if *value == exp_marker {
++                    "   <- the experimental configuration's stale marker"
++                } else {
++                    ""
++                };
++                let hex: String = value.iter().map(|b| format!("{b:02x}")).collect();
++                println!("  {n:>8}  {:5.1}%  {hex}{tag}", 100.0 * *n as f64 / total as f64);
++            }
++            // A marker shows up tens of thousands of times an epoch; any real
++            // value at most a handful. Threshold well between the two.
++            match ranked.first() {
++                Some((_, n)) if *n >= 1000 => println!(
++                    "VERDICT: one value repeats {n} times -> v2 WRITES stale markers. \
++                     Key changes this epoch = {} ({} new + {n} updated); the marker's hex is above.",
++                    total - n,
++                    total - 2 * n,
++                ),
++                _ => println!(
++                    "VERDICT: no inserted value repeats -> v2 writes NO stale markers; \
++                     every insertion is a key change: {total} this epoch."
++                ),
++            }
+             return Ok(());
+         }
+         Command::Interactive => {
+-            let proofs = load_all_proofs().await?;
++            let proofs = load_all_proofs(url).await?;
+             let items: Vec<CliOption> = vec![
+                 CliOption {
+                     cli_type: CliType::Audit,
+@@ -137,7 +216,7 @@ pub(crate) async fn render_cli(args: CliArgs) -> Result<()> {
+                             let Some(epoch_summary) = maybe_proof else {
+                                 bail!("Could not find epoch {epoch}");
+                             };
+-                            do_epoch_audit(epoch_summary).await?;
++                            do_epoch_audit(url, is_v2, epoch_summary).await?;
+                         }
+                         CliType::Quit => {
+                             break;
+@@ -154,16 +233,16 @@ pub(crate) async fn render_cli(args: CliArgs) -> Result<()> {
+     Ok(())
+ }
+ 
+-async fn load_all_proofs() -> Result<Vec<EpochSummary>> {
++async fn load_all_proofs(url: &str) -> Result<Vec<EpochSummary>> {
+     let pb = start_progress_bar("Loading epochs...");
+-    let mut proofs = auditor::list_proofs(WHATSAPP_KT_DOMAIN).await?;
++    let mut proofs = auditor::list_proofs(url).await?;
+     finish_progress_bar(pb, auditor::display_audit_proofs_info(&mut proofs)?);
+     Ok(proofs)
+ }
+ 
+-pub(crate) async fn do_epoch_audit(epoch_summary: &EpochSummary) -> Result<()> {
++pub(crate) async fn do_epoch_audit(url: &str, is_v2: bool, epoch_summary: &EpochSummary) -> Result<()> {
+     let pb1 = start_progress_bar("Downloading proof...");
+-    let proof = auditor::get_proof(WHATSAPP_KT_DOMAIN, epoch_summary).await?;
++    let proof = auditor::get_proof(url, epoch_summary).await?;
+     finish_progress_bar(
+         pb1,
+         format!(
+@@ -173,10 +252,69 @@ pub(crate) async fn do_epoch_audit(epoch_summary: &EpochSummary) -> Result<()> {
+         ),
+     );
+ 
+-    let pb2 = start_progress_bar("Auditing...");
+-    let result = auditor::audit_epoch(proof).await?;
+-    finish_progress_bar(pb2, result);
++    let result = if is_v2 {
++        println!("  Note: Verification not yet supported for v2 protocol (unknown domain label). Decode-only.");
++        auditor::decode_epoch_counts(proof, is_v2)?
++    } else {
++        let pb2 = start_progress_bar("Auditing...");
++        let r = auditor::audit_epoch(proof).await?;
++        finish_progress_bar(
++            pb2,
++            format!(
++                "Audit proof for epoch {} verified successfully!",
++                r.epoch
++            ),
++        );
++        r
++    };
++
++    let new_keys = result.fresh_count - result.stale_count;
++    println!("\n  Key update statistics for epoch {}:", result.epoch);
++    println!("    Total leaf insertions: {}", result.total_insertions);
++    println!("    Distinct keys changed: {}", result.fresh_count);
++    println!(
++        "      New keys:           {}",
++        new_keys
++    );
++    println!(
++        "      Updated keys:       {}",
++        result.stale_count
++    );
++
++    Ok(())
++}
++
++async fn do_epoch_scan(url: &str, is_v2: bool, start: u64, end: u64, output_path: &str) -> Result<()> {
++    let mut file = std::fs::File::create(output_path)?;
++    writeln!(file, "epoch,timestamp,new_keys,updated_keys,proof_size_kb")?;
++
++    let total = end - start + 1;
++    println!("Scanning epochs {start} to {end} ({total} epochs) -> {output_path}");
++
++    for epoch in start..=end {
++        let epoch_summary = match auditor::get_proof_from_epoch(url, epoch).await {
++            Ok(s) => s,
++            Err(e) => {
++                eprintln!("  Epoch {epoch}: skipped ({e})");
++                continue;
++            }
++        };
++
++        let blob = auditor::get_proof(url, &epoch_summary).await?;
++        let proof_size_kb = blob.data.len() as f64 / 1024.0;
++        let counts = auditor::decode_epoch_counts(blob, is_v2)?;
++
++        let new_keys = counts.fresh_count - counts.stale_count;
++        let updated_keys = counts.stale_count;
++        let timestamp = &epoch_summary.last_modified;
++
++        writeln!(file, "{epoch},{timestamp},{new_keys},{updated_keys},{proof_size_kb:.1}")?;
++        println!(
++            "  Epoch {epoch}: new={new_keys}, updated={updated_keys}, proof={proof_size_kb:.1}KB [{timestamp}]"
++        );
++    }
+ 
++    println!("Done. Results written to {output_path}");
+     Ok(())
+ }
+ 

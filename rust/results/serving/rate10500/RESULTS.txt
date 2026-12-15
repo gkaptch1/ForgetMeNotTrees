@@ -1,0 +1,456 @@
+=== UNIFORM CELLS (workers=1, 300s each) ===================
+store: target/p7-5p7d-n31m30-vl  n=2147483648 labels  m=30  tiers=design
+Quote lookup-steady and mon-steady. cold is the empty-cache number;
+repeat is the same cell on a second seed: its spread is the noise.
+
+--- lookup-cold ---
+== lookup-cold-w1-uniform
+elapsed 300.00s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3133
+cpu user 65.3s sys 78.0s   utilization/worker 0.48   minor faults 24763879   major faults 0   fs inputs 240760576   voluntary switches 478207
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       28699     95.7     95.7     6.839    12.087    47.999   649.727  2031.615      15799      299
+filter cache hits 11873594   misses 336209   hit rate 97.2%   sweeps 0   replaced 0
+utilization/worker 0.48   fs inputs/request 8389.2   voluntary switches/request 16.66
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (lookup ops)
+uniform              1       95.7       95.7      6.839    47.999    1.00x   3133    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes uniform --workers 1 --warm-secs 0 --drop-page-cache --name lookup-cold --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 70.71
+	System time (seconds): 81.37
+	Percent of CPU this job got: 49%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:05.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 104949628
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 24837946
+	Voluntary context switches: 478766
+	Involuntary context switches: 8946
+	Swaps: 0
+	File system inputs: 241968888
+	File system outputs: 6728
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+--- lookup-steady ---
+== lookup-steady-w1-uniform
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3133
+cpu user 93.2s sys 57.6s   utilization/worker 0.50   minor faults 22732839   major faults 0   fs inputs 138664936   voluntary switches 645051
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       44656    148.8    148.8     6.015     9.775    18.831    75.199   349.695      15766      435
+filter cache hits 18751450   misses 258026   hit rate 98.6%   sweeps 0   replaced 0
+utilization/worker 0.50   fs inputs/request 3105.2   voluntary switches/request 14.44
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (lookup ops)
+uniform              1      148.8      148.8      6.015    18.831    1.00x   3133    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes uniform --workers 1 --warm-secs 900 --query-seed 1001 --name lookup-steady --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 104.56
+	System time (seconds): 100.95
+	Percent of CPU this job got: 53%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:26.34
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 115642672
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 30960445
+	Voluntary context switches: 680421
+	Involuntary context switches: 11271
+	Swaps: 0
+	File system inputs: 276985440
+	File system outputs: 10328
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+--- lookup-repeat ---
+== lookup-repeat-w1-uniform
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3129
+cpu user 93.4s sys 57.1s   utilization/worker 0.50   minor faults 21970749   major faults 1   fs inputs 131733464   voluntary switches 644341
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       44706    149.0    149.0     5.975     9.783    17.631    93.695   361.727      15788      444
+filter cache hits 18794470   misses 210807   hit rate 98.9%   sweeps 0   replaced 0
+utilization/worker 0.50   fs inputs/request 2946.7   voluntary switches/request 14.41
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (lookup ops)
+uniform              1      149.0      149.0      5.975    17.631    1.00x   3129    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes uniform --workers 1 --warm-secs 900 --query-seed 1011 --name lookup-repeat --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 106.21
+	System time (seconds): 101.51
+	Percent of CPU this job got: 53%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:29.92
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 116178336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 5
+	Minor (reclaiming a frame) page faults: 30527830
+	Voluntary context switches: 696494
+	Involuntary context switches: 11267
+	Swaps: 0
+	File system inputs: 278705400
+	File system outputs: 10344
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+--- mon-steady ---
+== mon-steady-w1-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3134
+cpu user 164.7s sys 18.7s   utilization/worker 0.61   minor faults 4025865   major faults 0   fs inputs 39288776   voluntary switches 841707
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     139934    466.4    466.4     1.986     2.913     4.715    30.591   441.087       7466     1448
+filter cache hits 2255411   misses 138409   hit rate 94.2%   sweeps 0   replaced 0
+utilization/worker 0.61   fs inputs/request 280.8   voluntary switches/request 6.02
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (monitor ops)
+absent               1      466.4      466.4      1.986     4.715    1.00x   3134    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes absent --lookup-share 0.0 --since-policy uniform --workers 1 --warm-secs 900 --query-seed 1002 --name mon-steady --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 182.25
+	System time (seconds): 46.09
+	Percent of CPU this job got: 61%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:12.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 69335804
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6466942
+	Voluntary context switches: 926119
+	Involuntary context switches: 968
+	Swaps: 0
+	File system inputs: 153992048
+	File system outputs: 32296
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+--- mon-repeat ---
+== mon-repeat-w1-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3144
+cpu user 202.2s sys 17.9s   utilization/worker 0.73   minor faults 4402621   major faults 0   fs inputs 13991496   voluntary switches 584101
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     173294    577.6    577.6     1.629     2.473     3.705    17.823   526.335       7448     1672
+filter cache hits 2787049   misses 143926   hit rate 95.1%   sweeps 0   replaced 0
+utilization/worker 0.73   fs inputs/request 80.7   voluntary switches/request 3.37
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (monitor ops)
+absent               1      577.6      577.6      1.629     3.705    1.00x   3144    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes absent --lookup-share 0.0 --since-policy uniform --workers 1 --warm-secs 900 --query-seed 1012 --name mon-repeat --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 222.09
+	System time (seconds): 40.76
+	Percent of CPU this job got: 73%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:55.53
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 70120620
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 7764848
+	Voluntary context switches: 628493
+	Involuntary context switches: 2426
+	Swaps: 0
+	File system inputs: 47837504
+	File system outputs: 39808
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+=== LOAD (closed-loop worker ladder) ===================================
+workers=1,2,4,8,16  mixes=uniform,recent:8,absent  300s per rung  seed=1003
+filter cache 81920 MiB (paper cells: 131072); verify fraction 0
+Scaling is relative to the ladder's own w=1 rung. vmstat/iostat: <step>.vmstat/.iostat.
+
+Reading each rung: req/s, scaling vs w=1, utilization/worker, fs inputs/request,
+voluntary switches/request, filter-cache hit rate / sweeps / replaced, vmstat us/sy/wa/id.
+- CPU-bound: utilization/worker ~ 1 and vmstat us+sy tracks workers/16. The 16-rung
+  req/s is the saturated rate; quote it with /s/core.
+- I/O-bound: utilization/worker << 1, wa high, bi plateaus, fs inputs/request flat.
+  The saturated rate is the drive's; quote it with the fio gate and FILTER_CACHE_MB.
+- Lock-bound: utilization/worker falls as workers rise, wa low, id high, voluntary
+  switches/request rising, fs inputs/request flat. Then schedule the deferred fixes
+  (single-flight on ArtifactCache, eviction off the request thread) and re-run only
+  the load step. Triggers: replaced > ~1% of misses, sweeps > 0 with p999 spikes,
+  or the lock signature.
+
+--- load-lookup ---
+== lookup-load-w1-uniform
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3121
+cpu user 72.7s sys 83.3s   utilization/worker 0.52   minor faults 30488242   major faults 3   fs inputs 183732480   voluntary switches 572747
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       32531    108.4    108.4     6.763    11.111    46.271   354.047  4734.975      15802        0
+filter cache hits 13481365   misses 344367   hit rate 97.5%   sweeps 7   replaced 0
+utilization/worker 0.52   fs inputs/request 5647.9   voluntary switches/request 17.61
+
+sweep lookup-load-w2-uniform: 300s, 2 workers, mix uniform, universe 2147483648 labels
+== lookup-load-w2-uniform
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 2
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3112
+cpu user 83.5s sys 264.4s   utilization/worker 0.58   minor faults 76997428   major faults 0   fs inputs 517540200   voluntary switches 587288
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       31149    103.8     51.9     8.519    19.839   306.687  1259.519  4870.143      15828        0
+filter cache hits 12416873   misses 819811   hit rate 93.8%   sweeps 8   replaced 216
+utilization/worker 0.58   fs inputs/request 16615.0   voluntary switches/request 18.85
+
+sweep lookup-load-w4-uniform: 300s, 4 workers, mix uniform, universe 2147483648 labels
+== lookup-load-w4-uniform
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 4
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3044
+cpu user 125.2s sys 462.6s   utilization/worker 0.49   minor faults 125538250   major faults 0   fs inputs 697851744   voluntary switches 907098
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       44976    149.9     37.5    10.383    27.519   422.655  2057.215  7356.415      15780        0
+filter cache hits 17811733   misses 1322199   hit rate 93.1%   sweeps 20   replaced 638
+utilization/worker 0.49   fs inputs/request 15516.1   voluntary switches/request 20.17
+
+sweep lookup-load-w8-uniform: 300s, 8 workers, mix uniform, universe 2147483648 labels
+== lookup-load-w8-uniform
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 8
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 2992
+cpu user 199.6s sys 788.2s   utilization/worker 0.41   minor faults 207687927   major faults 5   fs inputs 902999256   voluntary switches 1436418
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       68484    228.3     28.5    12.647    33.599   584.703  3334.143 10354.687      15820        0
+filter cache hits 27079901   misses 2098345   hit rate 92.8%   sweeps 56   replaced 2605
+utilization/worker 0.41   fs inputs/request 13185.6   voluntary switches/request 20.97
+
+sweep lookup-load-w16-uniform: 300s, 16 workers, mix uniform, universe 2147483648 labels
+== lookup-load-w16-uniform
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 16
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 2877
+cpu user 255.5s sys 1138.7s   utilization/worker 0.29   minor faults 276911865   major faults 49   fs inputs 1033781776   voluntary switches 1977208
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       81235    270.8     16.9    18.527    56.415   948.223  5591.039 14172.159      15794        0
+filter cache hits 32155663   misses 2413380   hit rate 93.0%   sweeps 144   replaced 5452
+utilization/worker 0.29   fs inputs/request 12725.8   voluntary switches/request 24.34
+
+sweep lookup-load: saturating caches on recent:8 at 16 workers
+  warm: 20 x 3s -> settled: 0 subtrees (0% of budget), 0.0 MiB subtrees (0%), 81511.8 MiB filters (100%); last slice +0.0%/+0.0%/+4.5%
+sweep lookup-load-w1-recent:8: 300s, 1 workers, mix recent:8, universe 2147483648 labels
+== lookup-load-w1-recent:8
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3106
+cpu user 89.1s sys 89.9s   utilization/worker 0.60   minor faults 35477491   major faults 2   fs inputs 146913440   voluntary switches 547495
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       56847    189.5    189.5     3.399     7.479    28.527   276.479  1444.863      11803        0
+filter cache hits 26305300   misses 261453   hit rate 99.0%   sweeps 4   replaced 0
+utilization/worker 0.60   fs inputs/request 2584.4   voluntary switches/request 9.63
+
+sweep lookup-load-w2-recent:8: 300s, 2 workers, mix recent:8, universe 2147483648 labels
+== lookup-load-w2-recent:8
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 2
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3089
+cpu user 120.5s sys 247.7s   utilization/worker 0.61   minor faults 84830761   major faults 0   fs inputs 430280296   voluntary switches 616170
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup       69095    230.3    115.2     3.639     9.071    47.231   839.679  5001.215      11793        0
+filter cache hits 31662497   misses 615903   hit rate 98.1%   sweeps 6   replaced 375
+utilization/worker 0.61   fs inputs/request 6227.4   voluntary switches/request 8.92
+
+sweep lookup-load-w4-recent:8: 300s, 4 workers, mix recent:8, universe 2147483648 labels
+== lookup-load-w4-recent:8
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 4
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3066
+cpu user 198.2s sys 425.6s   utilization/worker 0.52   minor faults 130213493   major faults 1   fs inputs 642599936   voluntary switches 1102981
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup      113843    379.5     94.9     4.315    11.399    56.159  1096.703  7446.527      11802        0
+filter cache hits 52265107   misses 948952   hit rate 98.2%   sweeps 16   replaced 972
+utilization/worker 0.52   fs inputs/request 5644.6   voluntary switches/request 9.69
+
+sweep lookup-load-w8-recent:8: 300s, 8 workers, mix recent:8, universe 2147483648 labels
+== lookup-load-w8-recent:8
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 8
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3003
+cpu user 319.7s sys 726.5s   utilization/worker 0.44   minor faults 204284939   major faults 2   fs inputs 799180280   voluntary switches 1638235
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup      176200    587.3     73.4     4.779    14.359    85.247  1381.375  9453.567      11806        0
+filter cache hits 80985545   misses 1453206   hit rate 98.2%   sweeps 56   replaced 3225
+utilization/worker 0.44   fs inputs/request 4535.6   voluntary switches/request 9.30
+
+sweep lookup-load-w16-recent:8: 300s, 16 workers, mix recent:8, universe 2147483648 labels
+== lookup-load-w16-recent:8
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 16
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 2867
+cpu user 412.1s sys 1088.8s   utilization/worker 0.31   minor faults 280359338   major faults 28   fs inputs 974246936   voluntary switches 2220991
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+lookup      217548    725.1     45.3     7.335    25.903   183.039  2295.807  9232.383      11808        0
+filter cache hits 100012448   misses 1773708   hit rate 98.3%   sweeps 128   replaced 4980
+utilization/worker 0.31   fs inputs/request 4478.3   voluntary switches/request 10.21
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (lookup ops)
+uniform              1      108.4      108.4      6.763    46.271    1.00x   3121    1.00x
+uniform              2      103.8       51.9      8.519   306.687    0.48x   3112    0.48x
+uniform              4      149.9       37.5     10.383   422.655    0.35x   3044    0.35x
+uniform              8      228.3       28.5     12.647   584.703    0.26x   2992    0.27x
+uniform             16      270.8       16.9     18.527   948.223    0.16x   2877    0.17x
+recent:8             1      189.5      189.5      3.399    28.527    1.00x   3106    1.00x
+recent:8             2      230.3      115.2      3.639    47.231    0.61x   3089    0.61x
+recent:8             4      379.5       94.9      4.315    56.159    0.50x   3066    0.51x
+recent:8             8      587.3       73.4      4.779    85.247    0.39x   3003    0.40x
+recent:8            16      725.1       45.3      7.335   183.039    0.24x   2867    0.26x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 81920 --workers 1,2,4,8,16 --query-seed 1003 --verify-fraction 0 --warm-secs 900 --mixes uniform,recent:8 --name lookup-load --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 2085.18
+	System time (seconds): 5937.26
+	Percent of CPU this job got: 245%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 54:26.22
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 102410704
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 112
+	Minor (reclaiming a frame) page faults: 1587469100
+	Voluntary context switches: 12889418
+	Involuntary context switches: 363788
+	Swaps: 0
+	File system inputs: 7071333760
+	File system outputs: 752
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+--- load-mon ---
+== mon-load-w1-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3139
+cpu user 199.0s sys 13.8s   utilization/worker 0.71   minor faults 1564730   major faults 0   fs inputs 18033624   voluntary switches 680659
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     172036    573.4    573.4     1.683     2.531     3.755    15.751    87.039       7451        0
+filter cache hits 2866859   misses 45408   hit rate 98.4%   sweeps 0   replaced 0
+utilization/worker 0.71   fs inputs/request 104.8   voluntary switches/request 3.96
+
+sweep mon-load-w2-absent: 300s, 2 workers, mix absent, universe 2147483648 labels
+== mon-load-w2-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 2
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3113
+cpu user 479.0s sys 23.5s   utilization/worker 0.84   minor faults 4010838   major faults 0   fs inputs 18506616   voluntary switches 639438
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     410966   1369.8    684.9     1.412     2.267     3.355    10.583   109.887       7455        0
+filter cache hits 6923572   misses 15209   hit rate 99.8%   sweeps 0   replaced 0
+utilization/worker 0.84   fs inputs/request 45.0   voluntary switches/request 1.56
+
+sweep mon-load-w4-absent: 300s, 4 workers, mix absent, universe 2147483648 labels
+== mon-load-w4-absent
+elapsed 300.01s   epochs 0   entries 0   leaves 0   prover cores 4
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3076
+cpu user 1078.3s sys 43.9s   utilization/worker 0.94   minor faults 5647267   major faults 0   fs inputs 19173568   voluntary switches 512280
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     910214   3033.9    758.5     1.293     2.105     2.991     5.215   143.871       7458        0
+filter cache hits 15386860   misses 10269   hit rate 99.9%   sweeps 0   replaced 0
+utilization/worker 0.94   fs inputs/request 21.1   voluntary switches/request 0.56
+
+sweep mon-load-w8-absent: 300s, 8 workers, mix absent, universe 2147483648 labels
+== mon-load-w8-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 8
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3067
+cpu user 2170.9s sys 85.0s   utilization/worker 0.94   minor faults 12276452   major faults 0   fs inputs 28825112   voluntary switches 775918
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor    1824455   6081.2    760.1     1.292     2.103     3.115     6.875    78.719       7460        0
+filter cache hits 30879936   misses 8535   hit rate 100.0%   sweeps 0   replaced 0
+utilization/worker 0.94   fs inputs/request 15.8   voluntary switches/request 0.43
+
+sweep mon-load-w16-absent: 300s, 16 workers, mix absent, universe 2147483648 labels
+== mon-load-w16-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 16
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3014
+cpu user 4266.2s sys 161.9s   utilization/worker 0.92   minor faults 11235245   major faults 0   fs inputs 59974344   voluntary switches 1813128
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor    3529450  11764.2    735.3     1.321     2.151     3.177     7.511   115.775       7456        0
+filter cache hits 59663289   misses 8346   hit rate 100.0%   sweeps 0   replaced 0
+utilization/worker 0.92   fs inputs/request 17.0   voluntary switches/request 0.51
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (monitor ops)
+absent               1      573.4      573.4      1.683     3.755    1.00x   3139    1.00x
+absent               2     1369.8      684.9      1.412     3.355    1.19x   3113    1.20x
+absent               4     3033.9      758.5      1.293     2.991    1.32x   3076    1.35x
+absent               8     6081.2      760.1      1.292     3.115    1.33x   3067    1.36x
+absent              16    11764.2      735.3      1.321     3.177    1.28x   3014    1.34x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 81920 --workers 1,2,4,8,16 --query-seed 1003 --verify-fraction 0 --warm-secs 900 --mixes absent --lookup-share 0.0 --since-policy uniform --name mon-load --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 8437.07
+	System time (seconds): 434.74
+	Percent of CPU this job got: 568%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 26:01.56
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 76795200
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 65799233
+	Voluntary context switches: 5177159
+	Involuntary context switches: 56382
+	Swaps: 0
+	File system inputs: 223147880
+	File system outputs: 648
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+canonical data: results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv (one row per op per cell, incl. mean_bytes)
+per-request rows: results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv (431290 lines, 48M)
+  columns: run,mix,workers,op,outcome,worker,label_index,micros,bytes,
+           head_epoch,since_epoch,entry_epoch,covered_leaves,covered_entries,
+           script_bytes,path_len,absence_labels,verified
+  label_index is the age axis (0 = oldest label, n-1 = newest);
+  covered_leaves is how many leaves the proof's absence region
+  spans — (entry_epoch,head] for lookups, (since_epoch,head] for
+  unchanged monitors; covered_entries is the same window in
+  entries. Join to the summary CSV on the run column.

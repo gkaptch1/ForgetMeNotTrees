@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell at the measured rate 23,000 (WhatsApp's v2 log, a 22,945 day mean measured 2026-10-25/26; docs/whatsapp_update_rate.md §3/§5): 2.8-day window (bucket_leaves 8192), m = 30 — 35.1% of bits drawn, 29.6% set at close, 8.76% FP. A bucket holds 188.4M entries. 2^31 entries = 93,369 leaves (32.4 d): head % 8192 = 3257, 12 buckets; 2^35 = 1,493,902 leaves (519 d): head % 8192 = 2958, 183 buckets. 2^35 reaches past a year, so the 1-year point is measured. MEMORY at 2^35: bucket roots plus 2 levels below (fp_descent_depth), 1281 nodes, ~170 GiB — each a 2^30/8 = 134 MB filter plus an 8 MB deep chunk cache; the cap is 180 GiB. See grid/README.md, Rates.",
+  "csv": "results/grid_bucketed/rate23000/grid_2p8d_m30.csv",
+  "suites": [
+    {
+      "name": "grid-r23000-2p8d-m30",
+      "sizes": ["2^31", "2^35"],
+      "m": [30],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 23000,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 8192,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 8192, 16384, 20160, 32768, 65536, 86400, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software or its data, please cite the paper below."
+type: software
+title: "Forget-me-not Trees: implementation and evaluation data"
+authors:
+  - given-names: Gabriel
+    family-names: Kaptchuk
+    affiliation: University of Maryland
+license: MIT
+repository-code: "https://github.com/gkaptch1/ForgetMeNotTrees"
+preferred-citation:
+  type: conference-paper
+  title: "Forget-me-not Trees: Mass-scale Auditable Key Transparency from Hash Functions"
+  authors:
+    - given-names: Gabriel
+      family-names: Kaptchuk
+      affiliation: University of Maryland
+  collection-title: "36th USENIX Security Symposium (USENIX Security 27)"
+  conference:
+    name: "USENIX Security Symposium"
+  publisher:
+    name: "USENIX Association"
+  year: 2027
+  url: "https://eprint.iacr.org/2026/1276"
+  notes: "Full version: Cryptology ePrint Archive, Paper 2026/1276, https://eprint.iacr.org/2026/1276"

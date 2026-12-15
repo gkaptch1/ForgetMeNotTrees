@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 2.8-day window (bucket_leaves 8192), m = 31 — the window's THINNEST filter, 7.7% of bits set at close and 0.6% FP (not the ceiling: the largest deployable m is 32, ef::MAX_COMPRESSIBLE_M). A bucket holds 86.0M entries; 25 buckets at 2^31 entries, 200 at 2^34. head % 8192 = 7915 / 5971. MEMORY: bucket roots plus one level below (200 roots × 0.6% FP × 2 is still ~2.4 uncached fetches per probe), each node a 2^31/8 = 268 MB filter plus a 17 MB deep chunk cache — 600 nodes, ~159 GB at 2^34, the largest hierarchy in the grid with 5p7d_m32. With the caps below, budget ~210 GB for this cell. See grid/README.md.",
+  "csv": "results/grid_bucketed/grid_2p8d_m31.csv",
+  "suites": [
+    {
+      "name": "grid-2p8d-m31",
+      "sizes": ["2^31", "2^34"],
+      "m": [31],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 8192,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 8192, 16384, 20160, 32768, 65536, 86400, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

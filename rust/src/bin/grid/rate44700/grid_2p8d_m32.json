@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell at the upper-bound rate 44,700 (v2's insertion rate if it wrote no stale markers; §3 shows that it does and measures the rate at 23,000, so this column is an upper bound, not the measured rate's grid; docs/whatsapp_update_rate.md §3/§5): 2.8-day window (bucket_leaves 8192), m = 32 — 17.1% of bits drawn, 15.7% set at close, 2.46% FP. A bucket holds 366.2M entries. 2^31 entries = 48,043 leaves (16.7 d): head % 8192 = 7083, 6 buckets; 2^35 = 768,675 leaves (267 d): head % 8192 = 6819, 94 buckets. 2^35 (267 d) does not reach a year — the hierarchy at the year size would not fit the 500 GB machine — so the year point is the measured per-bucket cost x the predictor's bucket count (tradeoff_grid --preset rate44700). MEMORY at 2^35: bucket roots plus one level below (fp_descent_depth), 282 nodes, ~150 GiB — each a 2^32/8 = 537 MB filter plus a 34 MB deep chunk cache; the cap is 180 GiB. See grid/README.md, Rates.",
+  "csv": "results/grid_bucketed/rate44700/grid_2p8d_m32.csv",
+  "suites": [
+    {
+      "name": "grid-r44700-2p8d-m32",
+      "sizes": ["2^31", "2^35"],
+      "m": [32],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 44700,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 8192,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 8192, 16384, 20160, 32768, 65536, 86400, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

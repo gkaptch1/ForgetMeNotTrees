@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 2.8-day privacy window (bucket_leaves 8192 epochs at 30 s), m = 29 — the window's DENSEST filter, 27.4% of bits set at bucket close and a 7.5% false-positive rate at a bucket root. One leaf per commit at the Feb-2026 rate (10,500 entries/epoch, cap 0), so a bucket holds 86.0M entries. Sizes: 2^31 entries = 204,523 leaves = 71 days = 25 buckets, and 2^34 = 1,636,179 leaves = 568 days = 200 buckets, which is what makes the one-year age point real. head % 8192 = 7915 and 5971, both non-zero, so the open bucket is non-empty and the running-filter token is exercised at both sizes (§10.3). MEMORY: the hierarchy is built eagerly and holds the bucket roots plus two levels below them (200 roots at 7.5% FP send a probe into ~30 children, and those at 1.9% FP into ~1 grandchild — see fp_descent_depth), 1400 dense filters at 2^29/8 + a 2^22 deep chunk cache each = ~93 GB at 2^34; the caps below add at most 48 GB on top. WALL TIME: dominated by that build, which hashes every entry once per hierarchy level (2 x 2^34 keyed hashes); the probes themselves are ~1 ms each now that a bucket root's opening is deep-cached.",
+  "csv": "results/grid_bucketed/grid_2p8d_m29.csv",
+  "suites": [
+    {
+      "name": "grid-2p8d-m29",
+      "sizes": ["2^31", "2^34"],
+      "m": [29],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 8192,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 8192, 16384, 20160, 32768, 65536, 86400, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

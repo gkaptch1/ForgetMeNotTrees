@@ -1,0 +1,40 @@
+opened target/p7-5p7d-n31m30-vl in 2.1s — epoch 204523, 2147483648 entries in 204523 leaves
+sweep mon-steady: saturating caches on absent at 1 workers
+  warm: 20 x 3s -> settled: 0 subtrees (0% of budget), 0.0 MiB subtrees (0%), 53075.6 MiB filters (40%); last slice +0.0%/+0.0%/+0.9%
+sweep mon-steady-w1-absent: 300s, 1 workers, mix absent, universe 2147483648 labels
+== mon-steady-w1-absent
+elapsed 300.02s   epochs 0   entries 0   leaves 0   prover cores 1
+worst epoch commit 0.0ms   late ticks 0   max tick lag 0.0ms
+busy-core MHz 3134
+cpu user 164.7s sys 18.7s   utilization/worker 0.61   minor faults 4025865   major faults 0   fs inputs 39288776   voluntary switches 841707
+op           count    req/s  /s/core    p50 ms    p90 ms    p99 ms   p999 ms    max ms     mean B verified
+monitor     139934    466.4    466.4     1.986     2.913     4.715    30.591   441.087       7466     1448
+filter cache hits 2255411   misses 138409   hit rate 94.2%   sweeps 0   replaced 0
+utilization/worker 0.61   fs inputs/request 280.8   voluntary switches/request 6.02
+
+
+mix            workers      req/s    /s/core     p50 ms    p99 ms  scaling    MHz   /clock   (monitor ops)
+absent               1      466.4      466.4      1.986     4.715    1.00x   3134    1.00x
+	Command being timed: "target/tron56/release/fmn_loadgen sweep --dir target/p7-5p7d-n31m30-vl --m 30 --max-entries-per-leaf 0 --trie-top-depth 10 --bucket-leaves 16384 --min-meta-level 0 --tiers design --no-verify-replay --fast-open --existing-labels 2147483648 --warmup-labels 0 --tick-ms 0 --subtree-cache 8192 --subtree-cache-mb 32768 --label-index disk --label-index-flush-entries 4194304 --auditor-bootstrap --secs 300 --filter-cache-mb 131072 --ops-csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper_ops.csv --mixes absent --lookup-share 0.0 --since-policy uniform --workers 1 --warm-secs 900 --query-seed 1002 --name mon-steady --csv results/p5_paper/20261026-1219-tron56-paper-n31m30/p5_paper.csv"
+	User time (seconds): 182.25
+	System time (seconds): 46.09
+	Percent of CPU this job got: 61%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:12.90
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 69335804
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6466942
+	Voluntary context switches: 926119
+	Involuntary context switches: 968
+	Swaps: 0
+	File system inputs: 153992048
+	File system outputs: 32296
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

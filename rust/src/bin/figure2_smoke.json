@@ -1,0 +1,25 @@
+{
+  "_comment": "Laptop-sized figure2_singletree_suite.json: trees of 2^12..2^18 leaves, m = 2^14..2^18, and the k panels at m = 2^16. Seconds to run; same shape as Figure 2.",
+  "csv": "target/figure2_smoke.csv",
+  "suites": [
+    {"name": "mem-n12",      "sizes": ["2^12"], "bucket_leaves": 4096,   "m": [14,16,18], "k": [2],   "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-n12",   "sizes": ["2^12"], "bucket_leaves": 4096,   "m": [14,16,18], "k": [2],   "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "mem-k-n12",    "sizes": ["2^12"], "bucket_leaves": 4096,   "m": [16],       "k": [3,4], "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-k-n12", "sizes": ["2^12"], "bucket_leaves": 4096,   "m": [16],       "k": [3,4], "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+
+    {"name": "mem-n14",      "sizes": ["2^14"], "bucket_leaves": 16384,  "m": [14,16,18], "k": [2],   "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-n14",   "sizes": ["2^14"], "bucket_leaves": 16384,  "m": [14,16,18], "k": [2],   "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "mem-k-n14",    "sizes": ["2^14"], "bucket_leaves": 16384,  "m": [16],       "k": [3,4], "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-k-n14", "sizes": ["2^14"], "bucket_leaves": 16384,  "m": [16],       "k": [3,4], "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+
+    {"name": "mem-n16",      "sizes": ["2^16"], "bucket_leaves": 65536,  "m": [14,16,18], "k": [2],   "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-n16",   "sizes": ["2^16"], "bucket_leaves": 65536,  "m": [14,16,18], "k": [2],   "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "mem-k-n16",    "sizes": ["2^16"], "bucket_leaves": 65536,  "m": [16],       "k": [3,4], "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-k-n16", "sizes": ["2^16"], "bucket_leaves": 65536,  "m": [16],       "k": [3,4], "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+
+    {"name": "mem-n18",      "sizes": ["2^18"], "bucket_leaves": 262144, "m": [14,16,18], "k": [2],   "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-n18",   "sizes": ["2^18"], "bucket_leaves": 262144, "m": [14,16,18], "k": [2],   "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "mem-k-n18",    "sizes": ["2^18"], "bucket_leaves": 262144, "m": [16],       "k": [3,4], "proof_types": ["membership_base"], "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1},
+    {"name": "nonmem-k-n18", "sizes": ["2^18"], "bucket_leaves": 262144, "m": [16],       "k": [3,4], "proof_types": ["nonmembership"],   "lam": 256, "probes": 10, "max_entries_per_leaf": 1, "parallel": true, "save_memory": true, "seed": 1}
+  ]
+}

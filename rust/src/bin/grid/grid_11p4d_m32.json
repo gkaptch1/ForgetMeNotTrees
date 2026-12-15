@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 11.4-day window (bucket_leaves 32768), m = 32 — 14.8% of bits set at close, 2.2% FP. Deployable, at the position-width ceiling (see grid_5p7d_m32.json). It is the grid's most favourable reader corner on paper — a year of absence is 33 openings of a thin filter. This row's 8%-load point would be m = 33, which u32 positions cannot hold; that is the one cell the grid does not have. A bucket holds 344.1M entries; 7 buckets at 2^31 entries, 50 at 2^34; head % 32768 = 7915 / 30547. MEMORY: bucket roots only, 50 x (537 MB + 34 MB) ~29 GB at 2^34.",
+  "csv": "results/grid_bucketed/grid_11p4d_m32.csv",
+  "suites": [
+    {
+      "name": "grid-11p4d-m32",
+      "sizes": ["2^31", "2^34"],
+      "m": [32],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 32768,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 20160, 32768, 65536, 86400, 131072, 259200, 262144, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

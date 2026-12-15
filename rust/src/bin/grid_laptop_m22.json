@@ -1,0 +1,24 @@
+{
+  "_comment": "The m = 22 sibling of grid_laptop_m20.json, same forest and same 16-leaf window, so what changes is the filter: a bucket's 168,000 entries draw 8% of 2^22 bits instead of 32% of 2^20. Between the three files the per-bucket opening moves with BOTH m (one 33-byte sibling per unit, since a zero proof's path is m - log2(lam) deep) and the false-positive rate (which decides how often the walk descends below a bucket root), which is what the predictor has to get right at once.",
+  "csv": "target/grid_bucketed/grid_laptop_m22.csv",
+  "suites": [
+    {
+      "name": "grid-laptop-m22",
+      "sizes": ["2^20"],
+      "m": [22],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 16,
+      "sweep_epochs": 6,
+      "probes": 8,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 8, 16, 32, 64, 96],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

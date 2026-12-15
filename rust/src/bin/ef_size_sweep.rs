@@ -4,7 +4,7 @@
 //!   cargo run --release --bin ef_size_sweep
 
 use merkle_bloom::bloom::SimpleBloom;
-use merkle_bloom::key_transparency::elias_fano_encode;
+use merkle_bloom::ef::elias_fano_encode;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use std::fs::File;
@@ -23,7 +23,7 @@ fn main() {
     writeln!(w, "m,n,trial,ef_size_bytes,bits_per_n").unwrap();
 
     for &m in &m_values {
-        let universe = 1u32 << m;
+        let universe = merkle_bloom::ef::ef_universe(m);
         for &n in &n_values {
             eprint!("m={m} n={n} ...");
             for trial in 0..NUM_TRIALS {

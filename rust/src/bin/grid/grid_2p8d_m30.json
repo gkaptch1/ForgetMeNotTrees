@@ -1,0 +1,27 @@
+{
+  "_comment": "Grid cell: 2.8-day window (bucket_leaves 8192), m = 30 — 14.8% of bits set at close, 2.2% FP at a bucket root. A bucket holds 86.0M entries; 25 buckets at 2^31 entries, 200 at 2^34. head % 8192 = 7915 / 5971, so the running-filter token is exercised at both sizes. MEMORY: the hierarchy holds the bucket roots and one level below them — 600 dense 2^30/8 filters plus their deep chunk caches, ~80 GB at 2^34. (It was the roots alone, by the root's own 2.2% FP; but 200 roots × 2.2% × 2 children is ~9 uncached 43M-entry fetches per PROBE, and an earlier run spent 500 s a sweep on them.) See grid/README.md for the rest.",
+  "csv": "results/grid_bucketed/grid_2p8d_m30.csv",
+  "suites": [
+    {
+      "name": "grid-2p8d-m30",
+      "sizes": ["2^31", "2^34"],
+      "m": [30],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 8192,
+      "sweep_epochs": 16,
+      "probes": 20,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest", "latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [120, 2880, 8192, 16384, 20160, 32768, 65536, 86400, 259200, 1051200],
+      "cross_cache_max_bytes": 34359738368,
+      "batch_cache_max_bytes": 68719476736,
+      "leaf_lists_max_bytes": 51539607552,
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

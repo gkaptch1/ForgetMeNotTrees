@@ -1,0 +1,24 @@
+{
+  "_comment": "The tradeoff grid's SHAPE at laptop scale, to anchor the per-bucket opening size and the verification constants. 2^20 entries in 10,500-entry leaves (100 leaves, one per commit, cap 0 — the Feb-2026 rate) over 16-leaf buckets: ~6 buckets, and head 100 % 16 = 4 so the open bucket is non-empty and the running-filter token is in play (see §8.3 of docs/virtual_bench_bucketed_spec.md — a head on a bucket boundary emits no token and silently tests nothing). At m = 20 a bucket holds 168,000 entries = 32% of bits drawn, which is the grid's densest cell's load; the m = 22 and m = 24 siblings hold the window fixed and thin the filter, so the three files span both m and load. Output goes to target/grid_bucketed/ (gitignored): the suite's own `csv` field wins over --csv.",
+  "csv": "target/grid_bucketed/grid_laptop_m20.csv",
+  "suites": [
+    {
+      "name": "grid-laptop-m20",
+      "sizes": ["2^20"],
+      "m": [20],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 16,
+      "sweep_epochs": 6,
+      "probes": 8,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 8, 16, 32, 64, 96],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}

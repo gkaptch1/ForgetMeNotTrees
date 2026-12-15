@@ -1,0 +1,24 @@
+{
+  "_comment": "The m = 24 point of the same series (see grid_laptop_m20.json). A bucket's 168,000 entries draw 2% of 2^24 bits, so false-positive descents all but vanish and what is left is the pure path-length term: this is the cell where the measured per-bucket bytes should be closest to one opening plus its ECVRF proof, and nothing else.",
+  "csv": "target/grid_bucketed/grid_laptop_m24.csv",
+  "suites": [
+    {
+      "name": "grid-laptop-m24",
+      "sizes": ["2^20"],
+      "m": [24],
+      "k": [2],
+      "lam": 256,
+      "entries_per_epoch": 10500,
+      "max_entries_per_leaf": 0,
+      "bucket_leaves": 16,
+      "sweep_epochs": 6,
+      "probes": 8,
+      "parallel": true,
+      "save_memory": true,
+      "proof_types": ["latest_bucketed", "monitor_bucketed"],
+      "since_leaves": [1, 8, 16, 32, 64, 96],
+      "vrf_seed": 1,
+      "seed": 1
+    }
+  ]
+}
